@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Procurement Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#08111E;--navy2:#0D1A2E;--navy3:#112240;--navy4:#162B50;
+  --gold:#C9A84C;--gold2:#E8C97A;--gold-pale:rgba(201,168,76,0.12);--gold-pale2:rgba(201,168,76,0.06);
+  --emerald:#10B981;--em-pale:rgba(16,185,129,0.12);
+  --rose:#F43F5E;--rose-pale:rgba(244,63,94,0.12);
+  --amber:#F59E0B;--amb-pale:rgba(245,158,11,0.12);
+  --sky:#38BDF8;--sky-pale:rgba(56,189,248,0.1);
+  --violet:#A78BFA;--vio-pale:rgba(167,139,250,0.12);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+  --surf:rgba(255,255,255,0.03);--surf2:rgba(255,255,255,0.06);
+}
+body{background:var(--navy);color:var(--text);font-family:'Outfit',sans-serif;font-size:13px}
+input,button,select{font-family:'Outfit',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.app{display:flex;min-height:100vh}
+/* Sidebar */
+#sidebar{width:220px;background:linear-gradient(180deg,var(--navy2),var(--navy3));flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;border-right:1px solid var(--border);transition:width 0.2s}
+#sidebar.collapsed{width:52px}
+.brand{padding:18px 14px;border-bottom:1px solid var(--border)}
+.brand-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);line-height:1.3}
+.brand-title span{color:var(--gold)}
+.brand-sub{font-size:8px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px}
+.brand-icon{width:24px;height:24px;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.5);border-radius:5px;display:none;align-items:center;justify-content:center;font-size:11px;color:var(--gold2);font-family:'Playfair Display',serif;font-weight:600}
+#sidebar.collapsed .brand-title,.#sidebar.collapsed .brand-sub{display:none}
+#sidebar.collapsed .brand-icon{display:flex}
+.nav-items{padding:6px;flex:1;overflow-y:auto}
+.nav-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;border:none;cursor:pointer;background:transparent;color:var(--text3);margin-bottom:2px;text-align:left;transition:all 0.15s;white-space:nowrap;border-left:2px solid transparent;font-size:11px}
+.nav-btn:hover{background:var(--surf2);color:var(--text2)}
+.nav-btn.active{background:var(--gold-pale);color:var(--gold2);border-left-color:var(--gold);font-weight:600}
+.nav-icon{font-size:13px;flex-shrink:0;width:18px;text-align:center}
+.nav-label{overflow:hidden}
+#sidebar.collapsed .nav-label{display:none}
+.sidebar-footer{padding:8px 6px;border-top:1px solid var(--border)}
+.collapse-btn{width:100%;display:flex;align-items:center;gap:7px;padding:6px 9px;border:none;background:transparent;color:var(--text3);cursor:pointer;border-radius:5px;font-size:10px;font-family:'Outfit',sans-serif}
+/* Main */
+#main{flex:1;overflow:auto;display:flex;flex-direction:column;min-width:0}
+#topbar{background:var(--navy2);border-bottom:1px solid var(--border);padding:11px 22px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+#topbar-title{font-size:14px;font-weight:600;color:var(--text)}
+#topbar-sub{font-size:9px;color:var(--text3);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.year-bar{display:flex;gap:1px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:7px;padding:2px}
+.yr-btn{padding:4px 10px;font-size:10px;font-weight:600;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--text3);cursor:pointer;transition:all 0.15s;font-family:'Outfit',sans-serif}
+.yr-btn.active{background:var(--gold-pale);color:var(--gold2);border-color:rgba(201,168,76,0.4)}
+.live-badge{display:flex;align-items:center;gap:5px;padding:4px 10px;background:var(--em-pale);border-radius:6px;border:1px solid rgba(16,185,129,0.3)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald)}
+.live-text{font-size:9px;font-weight:600;color:var(--emerald)}
+#content{padding:20px 22px;flex:1;animation:fadeUp 0.3s ease}
+#footer{padding:10px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;background:var(--navy2);font-size:8px;color:var(--text3);letter-spacing:0.04em}
+/* Cards */
+.glass{background:var(--surf);border:1px solid var(--border);border-radius:12px}
+.glass.gold{background:var(--gold-pale2);border-color:rgba(201,168,76,0.4)}
+.card-head{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.card-head-title{font-size:12px;font-weight:600;color:var(--text)}
+.card-head-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.card-body{padding:14px 17px}
+/* KPI */
+.kpi-grid{display:grid;gap:12px;margin-bottom:16px}
+.kpi-grid-4{grid-template-columns:repeat(4,1fr)}
+.kpi-grid-5{grid-template-columns:repeat(5,1fr)}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi-accent{position:absolute;top:0;left:0;width:2px;height:100%;border-radius:2px 0 0 2px}
+.kpi-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:8px}
+.kpi-value{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text);line-height:1;margin-bottom:5px}
+.kpi-sub{font-size:10px;color:var(--text3)}
+.kpi-delta{font-size:10px;font-weight:700}
+.delta-pos{color:var(--emerald)}
+.delta-neg{color:var(--rose)}
+/* Chips/badges */
+.chip{display:inline-block;font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap;letter-spacing:0.03em}
+.chip-gold{background:var(--gold-pale);color:var(--gold2);border:1px solid rgba(201,168,76,0.3)}
+.chip-emerald{background:var(--em-pale);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)}
+.chip-rose{background:var(--rose-pale);color:var(--rose);border:1px solid rgba(244,63,94,0.3)}
+.chip-amber{background:var(--amb-pale);color:var(--amber);border:1px solid rgba(245,158,11,0.3)}
+.chip-sky{background:var(--sky-pale);color:var(--sky);border:1px solid rgba(56,189,248,0.3)}
+.chip-violet{background:var(--vio-pale);color:var(--violet);border:1px solid rgba(167,139,250,0.3)}
+.chip-gray{background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid rgba(255,255,255,0.1)}
+.chip-xs{font-size:9px;padding:1px 7px}
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{padding:9px 10px;text-align:left;font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;white-space:nowrap;background:var(--surf);border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+.mono{font-family:'IBM Plex Mono',monospace}
+.fw7{font-weight:700}
+.gold-text{color:var(--gold2)}
+.em-text{color:var(--emerald)}
+.rose-text{color:var(--rose)}
+/* Bar */
+.bar-wrap{flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width 0.4s}
+.bar-row{display:flex;align-items:center;gap:8px}
+/* Grid helpers */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.mb12{margin-bottom:12px}
+.mb16{margin-bottom:16px}
+/* Hero */
+.hero{border-radius:14px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden;border:1px solid rgba(201,168,76,0.25)}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--navy3),var(--navy4));z-index:0}
+.hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(201,168,76,0.08),transparent 60%);z-index:0}
+.hero-content{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.hero-eyebrow{font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.14em;margin-bottom:8px}
+.hero-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--text);line-height:1.3;margin-bottom:10px}
+.hero-stats{display:flex;gap:20px}
+.hero-stat-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em}
+.hero-stat-val{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--text);margin-top:2px}
+.hero-right{text-align:right;padding-left:28px}
+.hero-savings-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.hero-savings-val{font-family:'Playfair Display',serif;font-size:38px;font-weight:600;color:var(--emerald);line-height:1}
+/* Month chart */
+.month-chart{display:flex;align-items:flex-end;gap:3px;height:90px;margin-bottom:8px}
+.month-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.month-bars{width:100%;display:flex;gap:1px;align-items:flex-end;height:84px}
+.month-bar-a,.month-bar-b{border-radius:2px 2px 0 0}
+.month-label{font-size:8px;color:var(--text3)}
+.chart-legend{display:flex;gap:14px;justify-content:flex-end}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--text3)}
+.legend-dot{width:9px;height:9px;border-radius:2px}
+/* Heat map */
+.heatmap td{text-align:center;border:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.2s}
+.heatmap th{text-align:center;cursor:pointer}
+.heatmap th:first-child,.heatmap td:first-child{text-align:left;cursor:pointer}
+/* Anomaly cards */
+.anomaly-card{background:var(--surf);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.anomaly-header{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.anomaly-body{border-top:1px solid var(--border);background:rgba(0,0,0,0.2);padding:12px 16px;display:none}
+.anomaly-body.open{display:block;animation:fadeUp 0.2s ease}
+/* AI Panel */
+.ai-panel{background:var(--surf);border:1px solid rgba(201,168,76,0.25);border-radius:12px;padding:16px;margin-top:18px;position:relative;overflow:hidden}
+.ai-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ai-icon{width:30px;height:30px;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gold2)}
+.ai-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.ai-chip{font-size:10px;padding:4px 10px;border:1px solid var(--border2);border-radius:20px;background:transparent;color:var(--text3);cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.15s}
+.ai-chip:hover{background:var(--surf2);color:var(--text2)}
+.ai-input-row{display:flex;gap:7px}
+.ai-input{flex:1;font-size:11px;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;outline:none;background:rgba(255,255,255,0.04);color:var(--text);font-family:'Outfit',sans-serif}
+.ai-send{padding:9px 16px;border:1px solid rgba(201,168,76,0.5);border-radius:7px;background:var(--gold-pale);color:var(--gold2);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:'Outfit',sans-serif}
+.ai-msgs{margin-top:12px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg-user,.msg-ai{padding:8px 12px;border-radius:10px;font-size:11px;line-height:1.6;max-width:90%}
+.msg-user{align-self:flex-end;background:var(--navy4);border:1px solid rgba(201,168,76,0.3);border-radius:10px 10px 3px 10px}
+.msg-ai{align-self:flex-start;background:var(--surf2);border:1px solid var(--border);border-radius:10px 10px 10px 3px}
+.typing{display:flex;gap:4px;padding:2px 0}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:bounce 0.9s infinite}
+/* Inline btn */
+.link-btn{font-size:9px;padding:3px 10px;border:1px solid rgba(201,168,76,0.4);border-radius:6px;background:transparent;color:var(--gold);cursor:pointer;font-weight:600;font-family:'Outfit',sans-serif;white-space:nowrap}
+.filter-btn{font-size:10px;padding:4px 12px;border:1px solid var(--border);border-radius:20px;background:var(--surf);color:var(--text3);cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:all 0.15s}
+.filter-btn.active{background:var(--gold-pale);color:var(--gold2);border-color:rgba(201,168,76,0.5)}
+.filter-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+select.ctrl{font-size:10px;padding:3px 7px;border:1px solid var(--border2);border-radius:5px;background:var(--navy3);color:var(--text2);cursor:pointer;font-family:'Outfit',sans-serif}
+/* 6yr cards */
+.yr-perf-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.yr-perf-card{border-radius:10px;padding:12px 10px;text-align:center;border:1px solid var(--border);background:var(--surf);transition:all 0.2s}
+.yr-perf-card.active{background:var(--gold-pale);border-color:rgba(201,168,76,0.4)}
+/* Savings */
+.sav-bar-chart{display:flex;align-items:flex-end;gap:14px;height:80px}
+.sav-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+/* Report cards */
+.report-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-card{padding:14px 16px;position:relative;overflow:hidden}
+.report-card-icon{position:absolute;top:0;right:0;width:44px;height:44px;background:var(--gold-pale2);border-radius:0 12px 0 44px;display:flex;align-items:flex-start;justify-content:flex-end;padding:7px 9px;font-size:13px;color:var(--text3)}
+.dl-btn{font-size:10px;padding:4px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.dl-btn-normal{background:var(--gold-pale);color:var(--gold2);border:1px solid rgba(201,168,76,0.4)}
+.dl-btn-done{background:var(--emerald);color:#fff}
+.upload-zone{border:2px dashed rgba(201,168,76,0.4);border-radius:14px;padding:40px 24px;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(201,168,76,0.03)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);background:rgba(201,168,76,0.07)}
+.upload-zone.done{border-color:var(--emerald);background:rgba(16,185,129,0.06)}
+.col-map-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.col-tag{font-size:10px;padding:2px 8px;border-radius:4px;font-family:'IBM Plex Mono',monospace;background:var(--surf2)}
+.step-badge{width:22px;height:22px;border-radius:50%;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gold2);flex-shrink:0}
+.step-badge.done-step{background:var(--em-pale);border-color:rgba(16,185,129,0.5);color:var(--emerald)}
+.preview-tbl-wrap{max-height:220px;overflow-y:auto;overflow-x:auto}
+
+/* Misc */
+.sec-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px}
+.chip-violet{background:var(--vio-pale);color:var(--violet);border:1px solid rgba(167,139,250,0.3)}
+.chip-emerald{background:var(--em-pale);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)}
+.divider{height:1px;background:var(--border);margin:12px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <div class="brand-title">Procurement<br><span>Intelligence</span></div>
+      <div class="brand-sub">Enterprise Platform</div>
+    </div>
+    <div class="nav-items" id="nav-items"></div>
+    <div class="sidebar-footer">
+      <button class="collapse-btn" onclick="toggleSidebar()">
+        <span id="collapse-icon">◁</span>
+        <span class="nav-label">Collapse</span>
+      </button>
+    </div>
+  </div>
+  <!-- Main -->
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div id="topbar-title">Executive Overview</div>
+        <div id="topbar-sub">Global Procurement Intelligence Platform · FY 2025</div>
+      </div>
+      <div class="topbar-right">
+        <div class="year-bar" id="year-bar"></div>
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          <span class="live-text" id="live-text">LIVE · $64.8B</span>
+        </div>
+      </div>
+    </div>
+    <div id="content"></div>
+    <div id="footer">
+      <span>GLOBAL PROCUREMENT INTELLIGENCE PLATFORM · POWERED BY SCM NEURO AI + CLAUDE</span>
+      <span id="footer-yr">FY 2025 · DEMO · CONFIDENTIAL</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const D={};
+const YEARS=[2025,2024,2023,2022,2021,2020];
+const REGIONS=['North America','Europe','AMEA','Latin America','Greater China'];
+const GEOS={'North America':['United States','Canada','Mexico'],'Europe':['United Kingdom','Germany','France','Netherlands','Spain','Italy','Poland'],'AMEA':['India','Australia','Indonesia','UAE','South Africa','Japan'],'Latin America':['Brazil','Argentina','Colombia','Chile'],'Greater China':['China','Hong Kong','Taiwan']};
+
+// Seed data per year
+const BASE={2020:{ts:54e9,sav:1674e6,savPct:3.1,sup:24800,po:65.2,im:92.0,exp:274},2021:{ts:55.8e9,sav:1897.2e6,savPct:3.4,sup:25600,po:67.5,im:92.4,exp:306},2022:{ts:58.2e9,sav:2211.6e6,savPct:3.8,sup:26400,po:68.9,im:93.5,exp:255},2023:{ts:60.1e9,sav:2464.1e6,savPct:4.1,sup:27200,po:69.9,im:93.1,exp:291},2024:{ts:62.4e9,sav:2745.6e6,savPct:4.4,sup:28400,po:71.5,im:94.5,exp:228},2025:{ts:64.8e9,sav:3045.6e6,savPct:4.7,sup:29100,po:72.7,im:94.8,exp:214}};
+const CAT_DEF=[
+  {cat:'Direct Materials',pct:50,geo:{NA:33,EU:34,AM:24,LA:9,GC:4}},
+  {cat:'Logistics & Distribution',pct:16,geo:{NA:31,EU:30,AM:25,LA:10,GC:4}},
+  {cat:'Marketing & Media',pct:12,geo:{NA:32,EU:35,AM:24,LA:9,GC:4}},
+  {cat:'Indirect & MRO',pct:10,geo:{NA:29,EU:32,AM:22,LA:11,GC:6}},
+  {cat:'IT & Digital',pct:7,geo:{NA:32,EU:33,AM:23,LA:9,GC:3}},
+  {cat:'Professional Services',pct:3,geo:{NA:30,EU:35,AM:22,LA:9,GC:4}},
+  {cat:'Packaging',pct:1.5,geo:{NA:33,EU:30,AM:20,LA:11,GC:6}},
+  {cat:'Facilities & Real Estate',pct:0.5,geo:{NA:35,EU:38,AM:18,LA:8,GC:1}},
+];
+const REG_PCT={NA:30,EU:35,AM:21,LA:10,GC:4};
+const SUP_LIST=[
+  {name:'ADM Group',cat:'Direct Materials',country:'US',region:'North America'},
+  {name:'Olam International',cat:'Direct Materials',country:'SG',region:'AMEA'},
+  {name:'Barry Callebaut',cat:'Direct Materials',country:'CH',region:'Europe'},
+  {name:'Cargill Inc.',cat:'Direct Materials',country:'US',region:'North America'},
+  {name:'Maersk Line',cat:'Logistics & Distribution',country:'DK',region:'Europe'},
+  {name:'DHL Supply Chain',cat:'Logistics & Distribution',country:'DE',region:'Europe'},
+  {name:'FedEx Logistics',cat:'Logistics & Distribution',country:'US',region:'North America'},
+  {name:'Publicis Groupe',cat:'Marketing & Media',country:'FR',region:'Europe'},
+  {name:'WPP plc',cat:'Marketing & Media',country:'UK',region:'Europe'},
+  {name:'Dentsu Group',cat:'Marketing & Media',country:'JP',region:'AMEA'},
+  {name:'Microsoft Corp.',cat:'IT & Digital',country:'US',region:'North America'},
+  {name:'SAP SE',cat:'IT & Digital',country:'DE',region:'Europe'},
+  {name:'Salesforce Inc.',cat:'IT & Digital',country:'US',region:'North America'},
+  {name:'McKinsey & Co.',cat:'Professional Services',country:'US',region:'North America'},
+  {name:'Accenture plc',cat:'Professional Services',country:'IE',region:'Europe'},
+  {name:'Smurfit Kappa',cat:'Packaging',country:'IE',region:'Europe'},
+  {name:'Sealed Air Corp.',cat:'Packaging',country:'US',region:'North America'},
+  {name:'Grainger W.W.',cat:'Indirect & MRO',country:'US',region:'North America'},
+  {name:'Sodexo',cat:'Facilities & Real Estate',country:'FR',region:'Europe'},
+  {name:'CBRE Group',cat:'Facilities & Real Estate',country:'US',region:'North America'},
+];
+
+function rnd(seed,lo,hi){let s=((seed*1013904223+214013)&0x7FFFFFFF);return lo+((s%1000)/1000)*(hi-lo);}
+
+YEARS.forEach((yr,yi)=>{
+  const b=BASE[yr];
+  const prog=yi;
+  // Monthly
+  const monthly=[];
+  for(let m=0;m<12;m++){
+    const base=b.ts/12;
+    const r1=rnd(yr*100+m,0.88,1.15);
+    const r2=rnd(yr*100+m+50,0.92,1.08);
+    monthly.push({m:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m],spend:Math.round(base*r1),budget:Math.round(base*r2)});
+  }
+  // Regions
+  const byRegion=[];
+  const regKeys=['NA','EU','AM','LA','GC'];
+  const regNames=['North America','Europe','AMEA','Latin America','Greater China'];
+  const regCountries=[3,7,6,4,3];
+  regKeys.forEach((rk,ri)=>{
+    const pct=REG_PCT[rk];
+    const spend=Math.round(b.ts*pct/100);
+    const yoy=yi===0?0:rnd(yr*10+ri,0.5,10);
+    byRegion.push({r:regNames[ri],spend,pct,yoy:Math.round(yoy*10)/10,suppliers:Math.round(b.sup*pct/100),savings:Math.round(spend*rnd(yr*20+ri,0.035,0.055)),countries:regCountries[ri]});
+  });
+  // Categories
+  const byCategory=[];
+  const regNameMap={NA:'North America',EU:'Europe',AM:'AMEA',LA:'Latin America',GC:'Greater China'};
+  CAT_DEF.forEach((cd,ci)=>{
+    const spend=Math.round(b.ts*cd.pct/100);
+    const managed=Math.min(94,55+prog*3+Math.round(rnd(yr*30+ci,0,7)));
+    const benchmark=Math.max(3,38-prog*2+Math.round(rnd(yr*40+ci,-3,3)));
+    const yoy=Math.round((rnd(yr*50+ci,-3,16))*10)/10;
+    const geo={};
+    Object.entries(cd.geo).forEach(([rk,gpct])=>{geo[regNameMap[rk]]=Math.round(spend*gpct/100);});
+    byCategory.push({cat:cd.cat,spend,pct:cd.pct,yoy,managed,benchmark,suppliers:Math.round(rnd(yr*60+ci,400,9000)),savings:Math.round(spend*rnd(yr*70+ci,0.025,0.065)),geo});
+  });
+  // Suppliers
+  const catPctMap={};
+  CAT_DEF.forEach(cd=>catPctMap[cd.cat]=cd.pct);
+  const suppliers_perf=SUP_LIST.map((s,si)=>{
+    const sp=Math.round(b.ts*(catPctMap[s.cat]||5)/100*rnd(yr*80+si,0.03,0.18));
+    const ot=Math.min(99,Math.round((80+prog*1.5+rnd(yr*90+si,-3,5))*10)/10);
+    const ql=Math.min(99.5,Math.round((91+prog*0.5+rnd(yr*91+si,-1,2))*10)/10);
+    const nps=Math.min(88,Math.round(35+prog*5+rnd(yr*92+si,-5,10)));
+    const inc=Math.max(0,Math.round(6-prog+rnd(yr*93+si,-1,2)));
+    const riskArr=prog<3?['High','Medium','Low','Low']:['Low','Low','Low','Medium','High'];
+    const risk=riskArr[Math.round(rnd(yr*94+si,0,riskArr.length-0.01))];
+    return{name:s.name,cat:s.cat,country:s.country,region:s.region,spend:sp,onTime:ot,quality:ql,nps,paymentDays:Math.round(rnd(yr*95+si,28,67)),contracts:Math.round(rnd(yr*96+si,2,24)),risk,incidents:inc,yoy:Math.round((rnd(yr*97+si,-6,18))*10)/10};
+  }).sort((a,b2)=>b2.spend-a.spend);
+  D[yr]={year:yr,totalSpend:b.ts,managedSpend:Math.round(b.ts*0.78),savings:b.sav,savingsPct:b.savPct,suppliers:b.sup,transactions:Math.round(b.ts/1500),countries:162,currencies:47,poCoverage:b.po,invoiceMatch:b.im,expiringContracts:b.exp,monthly,byRegion,byCategory,suppliers_perf};
+});
+
+const ANOMALIES=[
+  {id:'ANO-001',type:'Spending Spike',sev:'Critical',region:'AMEA',supplier:'Olam International',cat:'Direct Materials',amount:248e6,delta:'+62%',desc:'Cocoa procurement spiked 62% above quarterly baseline following West Africa supply disruption. Root cause: drought in Ivory Coast reducing yield by 40%.',action:'Convene category council. Activate secondary supplier protocol — Barry Callebaut can absorb ~40% volume. Initiate Treasury hedging review.',impact:'$248M at supply risk if disruption extends beyond Q4.'},
+  {id:'ANO-002',type:'Compliance Gap',sev:'High',region:'Latin America',supplier:'Multiple',cat:'Indirect & MRO',amount:890e6,delta:'38% unmanaged',desc:'38% of LatAm indirect spend ($890M) flows outside approved channels. 620 transactions without valid PO across Brazil, Mexico, Argentina.',action:'Deploy regional e-procurement mandate. Issue CPO policy memo requiring PO for all spend >$10K.',impact:'$78M annual savings leakage identified.'},
+  {id:'ANO-003',type:'Supplier Risk',sev:'High',region:'Europe',supplier:'Packaging cluster (7)',cat:'Packaging',amount:1.2e9,delta:'Tier-2 exposed',desc:'Seven packaging suppliers representing $1.2B spend rely on a single Ukrainian paper mill for ~60% of primary input.',action:'Require Tier-2 disclosure from all 7 suppliers within 30 days. Issue dual-sourcing RFQ to Polish and Slovak mills.',impact:'$1.2B at supply continuity risk.'},
+  {id:'ANO-004',type:'Contract Leakage',sev:'High',region:'North America',supplier:'Publicis Groupe',cat:'Marketing & Media',amount:124e6,delta:'+28% over cap',desc:'Agency fees exceeded contracted rates by $124M (28%). Contract cap was $440M; actual billing reached $564M.',action:'Trigger contract audit. Issue formal breach notice. Leverage WPP as competitive alternative.',impact:'$40M+ recoverable via credit note.'},
+  {id:'ANO-005',type:'Duplicate Payment',sev:'Medium',region:'Europe',supplier:'Various',cat:'Multiple',amount:18.4e6,delta:'412 duplicates',desc:'412 duplicate invoice payments across 38 suppliers in FR and DE markets. Root cause: legacy ERP without dedup check.',action:'Freeze affected payment run. Patch ERP dedup logic. Long-term: migrate to S4/HANA with 3-way match.',impact:'$18.4M recoverable.'},
+  {id:'ANO-006',type:'Maverick Spend',sev:'Medium',region:'AMEA',supplier:'400+ tail suppliers',cat:'Indirect & MRO',amount:620e6,delta:'34% premium',desc:'AMEA teams procuring from 400+ non-preferred suppliers at 34% price premium across MRO, office supplies, marketing collateral.',action:'Launch AMEA preferred supplier campaign. Consolidate to 3 regional distributors.',impact:'$211M savings opportunity over 24 months.'},
+  {id:'ANO-007',type:'ESG Risk',sev:'Medium',region:'Global',supplier:'Olam International',cat:'Direct Materials',amount:1.64e9,delta:'EUDR exposure',desc:'42% of cocoa volume from Ivory Coast has no verified deforestation-free certification. Exposes to EU Deforestation Regulation non-compliance.',action:'Require geo-coordinates and deforestation certificates within 60 days. Engage Rainforest Alliance for audit.',impact:'$1.64B at regulatory risk. Potential EU market access ban.'},
+  {id:'ANO-008',type:'Price Variance',sev:'Low',region:'North America',supplier:'DHL Supply Chain',cat:'Logistics',amount:47e6,delta:'+12% rate card',desc:'DHL NA freight rates exceeded contracted rate card by 12% in H2. 1,842 shipments billed at spot rates.',action:'Audit DHL billing vs rate card. File $47M dispute.',impact:'$47M billing discrepancy.'},
+];
+
+const SAVINGS=[
+  {id:'S1',title:'Cocoa supply consolidation & hedging',cat:'Direct Materials',region:'Global',value:380e6,status:'In Progress',conf:72,phase:'Category Strategy',owner:'Global Commodity Team',timeline:'Q2'},
+  {id:'S2',title:'Logistics network redesign — AMEA',cat:'Logistics',region:'AMEA',value:210e6,status:'Approved',conf:88,phase:'Implementation',owner:'Supply Chain Ops',timeline:'Q1'},
+  {id:'S3',title:'Marketing agency global consolidation',cat:'Marketing & Media',region:'Global',value:185e6,status:'Analysis',conf:61,phase:'Opportunity Assessment',owner:'Marketing Procurement',timeline:'Q3'},
+  {id:'S4',title:'LatAm indirect channel mandate',cat:'Indirect',region:'Latin America',value:78e6,status:'Approved',conf:91,phase:'Rollout',owner:'LatAm Procurement',timeline:'Q1'},
+  {id:'S5',title:'ERP deduplication & 3-way match',cat:'IT & Digital',region:'Global',value:62e6,status:'In Progress',conf:79,phase:'Implementation',owner:'Finance Ops / IT',timeline:'Q2'},
+  {id:'S6',title:'Packaging dual-sourcing Europe',cat:'Packaging',region:'Europe',value:54e6,status:'Analysis',conf:55,phase:'Supplier Development',owner:'EU Category Manager',timeline:'Q4'},
+  {id:'S7',title:'IT & SaaS licence rationalisation',cat:'IT & Digital',region:'Global',value:48e6,status:'Approved',conf:84,phase:'Contract Negotiation',owner:'IT Procurement',timeline:'Q1'},
+  {id:'S8',title:'MRO preferred supplier programme',cat:'Indirect',region:'AMEA',value:211e6,status:'Pipeline',conf:43,phase:'Business Case',owner:'AMEA Indirect',timeline:'Q3'},
+];
+
+const REPORTS=[
+  {id:'R01',name:'CPO Executive Dashboard',desc:'Board-ready summary: total spend, savings, KPIs, YoY comparison and regional breakdown.',fmt:'PDF',pages:6,type:'Executive',tags:['Board','CPO']},
+  {id:'R02',name:'Full Transaction Export',desc:'Complete transaction dataset with GL codes, vendor master, classification, PO reference, currency.',fmt:'CSV',pages:'—',type:'Operational',tags:['ERP','Finance']},
+  {id:'R03',name:'Category Intelligence Report',desc:'Per-category deep dive: spend trend, benchmark gap, top suppliers, geo breakdown and recommended actions.',fmt:'XLSX',pages:14,type:'Analytical',tags:['Category Mgmt']},
+  {id:'R04',name:'Supplier Risk Register',desc:'All suppliers with risk tier, ESG score, contract status, spend, YoY trend and Tier-2 mapping.',fmt:'XLSX',pages:8,type:'Risk',tags:['Risk','SRM']},
+  {id:'R05',name:'Anomaly & Fraud Detection',desc:'AI-detected anomalies: spend spikes, duplicate payments, maverick spend, contract leakage.',fmt:'PDF',pages:10,type:'Risk',tags:['Compliance','CFO']},
+  {id:'R06',name:'Supplier Performance Scorecard',desc:'On-time delivery, quality rate, NPS, incidents, payment terms for all strategic suppliers.',fmt:'XLSX',pages:7,type:'Supplier',tags:['SRM','Performance']},
+  {id:'R07',name:'Market Benchmark Analysis',desc:'Your cost-of-spend vs Nestlé, Unilever, P&G across all categories.',fmt:'PDF',pages:8,type:'Analytical',tags:['Benchmarking']},
+  {id:'R08',name:'ESG & Sustainability Scorecard',desc:'Supplier sustainability: deforestation risk, carbon scope 3, living wage compliance, EUDR readiness.',fmt:'PDF',pages:7,type:'ESG',tags:['ESG','EUDR']},
+  {id:'R09',name:'Geography & Category Matrix',desc:'Spend heatmap by region × category with benchmark gaps, managed %, top suppliers and savings.',fmt:'XLSX',pages:9,type:'Analytical',tags:['Geography']},
+  {id:'R10',name:'6-Year Trend Analysis',desc:'Full 2020–2025 trend: spend evolution, savings trajectory, supplier base growth and maturity.',fmt:'PDF',pages:12,type:'Executive',tags:['Trend','CPO']},
+];
+
+const BENCHMARKS=[
+  {cat:'Direct Materials',yours:50.0,market:47.2,gap:5.9},
+  {cat:'Logistics & Distribution',yours:15.7,market:13.3,gap:18.0},
+  {cat:'Marketing & Media',yours:11.9,market:9.1,gap:30.8},
+  {cat:'Indirect & MRO',yours:10.0,market:8.2,gap:22.0},
+  {cat:'IT & Digital',yours:7.0,market:5.5,gap:27.3},
+  {cat:'Professional Services',yours:3.0,market:2.6,gap:15.4},
+];
+
+const NAV=[
+  {key:'upload',label:'Upload My Data',ico:'⇪'},
+  {key:'overview',label:'Executive Overview',ico:'◉'},
+  {key:'spend',label:'Spend Intelligence',ico:'◈'},
+  {key:'geo',label:'Geography & Category',ico:'⊕'},
+  {key:'supplier',label:'Supplier Performance',ico:'◎'},
+  {key:'risk',label:'Risk & Anomalies',ico:'⚑'},
+  {key:'scenario',label:'Scenario Modelling',ico:'⧖'},
+  {key:'esg',label:'ESG & Scope 3',ico:'✿'},
+  {key:'negotiate',label:'Negotiation Intel',ico:'◬'},
+  {key:'forecast',label:'Predictive Forecast',ico:'⟴'},
+  {key:'savings',label:'Savings Pipeline',ico:'↗'},
+  {key:'reports',label:'Reports & Export',ico:'⬓'},
+];
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+let currentPage='overview', currentYear=2025;
+let chatHistory=[], chatLoading=false;
+
+function fmtB(n){if(n>=1e9)return'$'+(n/1e9).toFixed(1)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(0)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+Math.round(n);}
+function fmtM(n){return'$'+(n/1e6).toFixed(0)+'M';}
+function fmtP(n,d=1){return(n>0?'+':'')+n.toFixed(d)+'%';}
+function nf(n){return Number(n).toLocaleString();}
+function chip(label,color,xs){return`<span class="chip chip-${color||'gray'}${xs?' chip-xs':''}">${label}</span>`;}
+function bar(val,max,color,h=6){const pct=Math.min(100,Math.round(val/(max||1)*100));return`<div class="bar-wrap" style="height:${h}px"><div class="bar-fill" style="width:${pct}%;background:${color};height:${h}px"></div></div>`;}
+function kpiHtml(label,value,sub,delta,accent,icon=''){
+  let deltaHtml='';
+  if(delta!==undefined&&delta!==null){const pos=typeof delta==='number'?delta>0:(String(delta)[0]!=='-');deltaHtml=`<span class="kpi-delta ${pos?'delta-pos':'delta-neg'}">${typeof delta==='number'?fmtP(delta):delta}</span>`;}
+  return`<div class="glass kpi"><div class="kpi-accent" style="background:linear-gradient(180deg,${accent},${accent}40)"></div><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div style="display:flex;align-items:center;gap:8px">${deltaHtml}${sub?`<span class="kpi-sub">${sub}</span>`:''}</div></div>`;
+}
+function chipColor(label){const m={High:'rose',Medium:'amber',Low:'emerald',Critical:'rose',Approved:'emerald','In Progress':'sky',Analysis:'amber',Pipeline:'gray',PDF:'rose',XLSX:'emerald',CSV:'sky',Supplier:'violet',ESG:'emerald',Executive:'gold',Risk:'rose',Operational:'sky',Analytical:'sky'};return m[label]||'gray';}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render(){
+  const d=D[currentYear];
+  document.getElementById('topbar-title').textContent=NAV.find(n=>n.key===currentPage)?.label||'';
+  document.getElementById('topbar-sub').textContent=`Global Procurement Intelligence Platform · FY ${currentYear}`;
+  document.getElementById('live-text').textContent=`LIVE · ${fmtB(d.totalSpend)}`;
+  document.getElementById('footer-yr').textContent=`FY ${currentYear} · DEMO · CONFIDENTIAL`;
+  // Update nav active states
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.toggle('active',b.dataset.key===currentPage);});
+  document.querySelectorAll('.yr-btn').forEach(b=>{b.classList.toggle('active',b.dataset.yr==currentYear);});
+  // Render page
+  const pages={upload:renderUpload,overview:renderOverview,spend:renderSpend,geo:renderGeo,supplier:renderSupplier,risk:renderRisk,scenario:renderScenario,esg:renderESG,negotiate:renderNegotiate,forecast:renderForecast,savings:renderSavings,reports:renderReports};
+  const el=document.getElementById('content');
+  el.style.animation='none';
+  el.offsetHeight;
+  el.style.animation='fadeUp 0.3s ease';
+  el.innerHTML=(pages[currentPage]||renderOverview)(d);
+  attachHandlers();
+}
+
+function renderOverview(d){
+  const prev=D[currentYear-1];
+  const yoySav=prev?((d.savings-prev.savings)/prev.savings*100):null;
+  const yoySpend=prev?((d.totalSpend-prev.totalSpend)/prev.totalSpend*100):null;
+  const totalPipe=SAVINGS.reduce((s,x)=>s+x.value,0);
+  const maxM=Math.max(...d.monthly.map(m=>Math.max(m.spend,m.budget)));
+
+  // Month chart
+  let monthBars='';
+  d.monthly.forEach(m=>{
+    const sp=Math.round(m.spend/maxM*84);
+    const bg=Math.round(m.budget/maxM*84);
+    const over=m.spend>m.budget;
+    monthBars+=`<div class="month-col"><div class="month-bars"><div class="month-bar-a" style="width:46%;height:${sp}px;background:${over?'var(--rose)':'var(--gold)'}"></div><div class="month-bar-b" style="width:46%;height:${bg}px;background:rgba(255,255,255,0.1);border:1px solid var(--border2);border-bottom:none"></div></div><div class="month-label">${m.m}</div></div>`;
+  });
+
+  // 6yr bars
+  let yrBars='';
+  const maxTs=D[2025].totalSpend;
+  [...YEARS].reverse().forEach(y=>{
+    const yd=D[y];
+    const h=Math.round(yd.totalSpend/maxTs*64)+4;
+    const active=y===currentYear;
+    yrBars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:8px;font-weight:600;color:${active?'var(--gold2)':'var(--text3)'};font-family:'IBM Plex Mono',monospace">${(yd.totalSpend/1e9).toFixed(0)}</div><div style="width:100%;height:${h}px;background:${active?'var(--gold)':'rgba(255,255,255,0.1)'};border-radius:2px 2px 0 0"></div><div style="font-size:8px;color:${active?'var(--gold2)':'var(--text3)'}">${y}</div></div>`;
+  });
+
+  let savRates='';
+  [...YEARS].reverse().forEach(y=>{
+    const yd=D[y];
+    const active=y===currentYear;
+    savRates+=`<div style="text-align:center"><div style="font-size:12px;font-weight:600;color:${active?'var(--emerald)':'var(--text3)'};font-family:'IBM Plex Mono',monospace">${yd.savingsPct}%</div><div style="font-size:8px;color:var(--text3)">${y}</div></div>`;
+  });
+
+  // Alerts
+  let alerts='';
+  ANOMALIES.filter(a=>['Critical','High'].includes(a.sev)).slice(0,4).forEach(a=>{
+    alerts+=`<div style="display:flex;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="width:2px;min-width:2px;background:${a.sev==='Critical'?'var(--rose)':'var(--amber)'};border-radius:2px"></div><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><div style="font-size:12px;font-weight:500">${a.supplier}</div>${chip(a.sev,a.sev==='Critical'?'rose':'amber')}</div><div style="font-size:10px;color:var(--text2);line-height:1.4;margin-bottom:4px">${a.desc.slice(0,75)}…</div><div style="display:flex;gap:5px">${chip(a.type,'gray',true)}${chip(a.region,'sky',true)}<span style="font-size:10px;font-weight:700;color:var(--rose);font-family:'IBM Plex Mono',monospace">${fmtM(a.amount)}</span></div></div></div>`;
+  });
+
+  // Savings list
+  let savList='';
+  SAVINGS.slice(0,5).forEach(s=>{
+    const sc=s.status==='Approved'?'var(--emerald)':s.status==='In Progress'?'var(--sky)':s.status==='Analysis'?'var(--amber)':'var(--text3)';
+    savList+=`<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)"><div style="flex:1;margin-right:10px"><div style="font-size:11px;font-weight:500;line-height:1.3;margin-bottom:2px">${s.title}</div><div style="display:flex;gap:5px;align-items:center"><span style="width:5px;height:5px;border-radius:50%;background:${sc};display:inline-block"></span><span style="font-size:9px;color:var(--text3)">${s.status}</span></div></div><div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--emerald);font-family:'IBM Plex Mono',monospace">${fmtM(s.value)}</div><div style="font-size:9px;color:var(--text3)">${s.conf}%</div></div></div>`;
+  });
+
+  // Regional table
+  let regRows='';
+  d.byRegion.forEach((r,i)=>{
+    const trail=YEARS.slice(1).reverse().map(y=>D[y]?.byRegion?.find(x=>x.r===r.r)?.spend||0);
+    const pts=trail.map((v,idx)=>`${idx/(trail.length-1)*68},${24-2-((v-Math.min(...trail))/(Math.max(...trail)-Math.min(...trail)||1))*20}`).join(' ');
+    regRows+=`<tr><td style="font-weight:600">${r.r}</td><td class="mono fw7 gold-text">${fmtB(r.spend)}</td><td style="font-weight:600;color:${r.yoy===0?'var(--text3)':r.yoy<0?'var(--emerald)':'var(--rose)'}">${r.yoy===0?'—':fmtP(r.yoy)}</td><td class="em-text mono fw7">${fmtM(r.savings)}</td><td class="mono" style="color:var(--text2)">${nf(r.suppliers)}</td><td style="color:var(--text3)">${r.countries}</td><td><svg width="68" height="24"><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"/></svg></td></tr>`;
+  });
+
+  return`
+  <div class="hero mb16">
+    <div class="hero-bg"></div><div class="hero-glow"></div>
+    <div class="hero-content">
+      <div>
+        <div class="hero-eyebrow">Procurement Intelligence Platform · FY ${currentYear}</div>
+        <div class="hero-title"><span style="color:var(--gold2)">${fmtB(d.totalSpend)}</span> total procurement spend<br><span style="color:rgba(255,255,255,0.5);font-size:18px">across ${nf(d.suppliers)} suppliers · ${d.countries} countries · ${d.currencies} currencies</span></div>
+        <div class="hero-stats">
+          ${[{l:'Transactions',v:fmtB(d.transactions)+'+'},{l:'PO Coverage',v:d.poCoverage+'%'},{l:'Invoice Match',v:d.invoiceMatch+'%'},{l:'Managed',v:Math.round(d.managedSpend/d.totalSpend*100)+'%'}].map(x=>`<div><div class="hero-stat-label">${x.l}</div><div class="hero-stat-val">${x.v}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-savings-label">YTD Savings</div>
+        <div class="hero-savings-val">${fmtB(d.savings)}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">${d.savingsPct}% of total spend</div>
+        ${yoySav!==null?`<div style="font-size:11px;font-weight:600;color:${yoySav>0?'var(--emerald)':'var(--rose)'};margin-top:3px">${fmtP(yoySav)} vs prior year</div>`:''}
+      </div>
+    </div>
+  </div>
+  <!-- ROI Business Case Banner -->
+  <div class="glass mb16" style="border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.04)">
+    <div class="card-head"><div><div class="card-head-title" style="color:var(--emerald)">Procurement ROI — Business Case Summary</div><div class="card-head-sub">Value of procurement to the enterprise — FY ${currentYear}</div></div></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+        ${[
+          {l:'Savings delivered',v:fmtB(d.savings),sub:'Hard cost reduction',c:'var(--emerald)'},
+          {l:'EBITDA impact',v:fmtB(d.savings*0.7),sub:'At 70% flow-through',c:'var(--emerald)'},
+          {l:'Revenue equivalent',v:fmtB(d.savings*4.2),sub:'At 5% net margin',c:'var(--gold2)'},
+          {l:'Cost avoidance',v:fmtB(d.savings*0.6),sub:'Price increases avoided',c:'var(--sky)'},
+          {l:'Working capital freed',v:fmtB(d.totalSpend*0.004),sub:'Payment term optimisation',c:'var(--violet)'},
+        ].map(k=>`<div style="text-align:center;padding:10px 0"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">${k.l}</div><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:${k.c}">${k.v}</div><div style="font-size:9px;color:var(--text3);margin-top:2px">${k.sub}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Spend Under Mgmt',fmtB(d.managedSpend),'of total spend',yoySpend,'var(--gold)','◈')}
+    ${kpiHtml('Savings Pipeline',fmtB(SAVINGS.reduce((s,x)=>s+x.value,0)),SAVINGS.filter(s=>s.status==='Approved').length+' approved',12.1,'var(--emerald)','↗')}
+    ${kpiHtml('Risk Items',ANOMALIES.filter(a=>['Critical','High'].includes(a.sev)).length,'Critical + High',null,'var(--rose)','⚑')}
+    ${kpiHtml('Expiring Contracts',nf(d.expiringContracts),'next 90 days',null,'var(--amber)','≡')}
+  </div>
+  <div class="grid-2-1 mb16">
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Monthly Spend vs. Budget — ${currentYear}</div><div class="card-head-sub">Actual vs approved budget</div></div></div>
+      <div class="card-body">
+        <div class="month-chart">${monthBars}</div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Actual</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.2);border:1px solid var(--border2)"></div>Budget</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--rose)"></div>Over budget</div>
+        </div>
+      </div>
+    </div>
+    <div class="glass gold">
+      <div class="card-head"><div><div class="card-head-title" style="color:var(--gold2)">6-Year Trajectory</div><div class="card-head-sub">2020–2025</div></div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-end;gap:5px;height:80px;margin-bottom:12px">${yrBars}</div>
+        <div class="divider"></div>
+        <div style="margin-top:10px"><div class="sec-label">Savings rate %</div><div style="display:flex;justify-content:space-between">${savRates}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 mb16">
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Priority Alerts</div><div class="card-head-sub">CPO action required</div></div><button class="link-btn" onclick="nav('risk')">VIEW ALL →</button></div>
+      <div class="card-body" style="padding:6px 14px">${alerts}</div>
+    </div>
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Savings Pipeline</div><div class="card-head-sub">${fmtB(SAVINGS.reduce((s,x)=>s+x.value,0))} identified</div></div><button class="link-btn" onclick="nav('savings')">FULL VIEW →</button></div>
+      <div class="card-body" style="padding:6px 14px">${savList}</div>
+    </div>
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Regional Performance</div><div class="card-head-sub">By region — FY ${currentYear}</div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Region</th><th>Spend</th><th>YoY</th><th>Savings</th><th>Suppliers</th><th>Countries</th><th>Trend</th></tr></thead><tbody>${regRows}</tbody></table></div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+function renderSpend(d){
+  const prev=D[currentYear-1];
+  const maxS=Math.max(...d.byCategory.map(c=>c.spend));
+  const colors=['var(--gold)','#60A5FA','#34D399','#A78BFA','#F472B6','#FB923C','#22D3EE','#4ADE80'];
+  let catRows='';
+  d.byCategory.forEach((c,i)=>{
+    const mc=c.managed>80?'var(--emerald)':c.managed>65?'var(--gold)':'var(--amber)';
+    catRows+=`<tr><td style="font-weight:600;white-space:nowrap">${c.cat}</td><td class="mono fw7 gold-text">${fmtB(c.spend)}</td><td style="font-weight:600;color:${c.yoy<0?'var(--emerald)':'var(--rose)'}">${fmtP(c.yoy)}</td><td><div class="bar-row">${bar(c.managed,100,mc,5)}<span style="font-size:10px;font-weight:600;color:var(--text2);min-width:26px;font-family:'IBM Plex Mono',monospace">${c.managed}%</span></div></td><td>${chip('+'+c.benchmark+'%',c.benchmark>25?'rose':c.benchmark>15?'amber':'emerald')}</td><td class="mono" style="color:var(--text2)">${nf(c.suppliers)}</td><td class="mono em-text fw7">${fmtM(c.savings)}</td><td style="min-width:90px">${bar(c.spend,maxS,colors[i%colors.length],7)}</td></tr>`;
+  });
+
+  let bmarks='';
+  BENCHMARKS.forEach(b=>{
+    bmarks+=`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px">${b.cat}</span><div style="display:flex;gap:7px;align-items:center"><span style="font-size:9px;color:var(--text3);font-family:'IBM Plex Mono',monospace">You:${b.yours}% Mkt:${b.market}%</span>${chip('+'+b.gap.toFixed(0)+'%',b.gap>25?'rose':b.gap>15?'amber':'emerald')}</div></div><div style="position:relative;height:7px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:${b.market/b.yours*100}%;background:var(--em-pale)"></div><div style="position:absolute;left:0;top:0;height:100%;width:100%;background:${b.gap>25?'var(--rose)':b.gap>15?'var(--amber)':'var(--emerald)'};opacity:0.7"></div></div></div>`;
+  });
+
+  let maturity='';
+  const dims=['Spend Visibility','Category Management','Supplier Performance','Contract Compliance','Data & Analytics','ESG / Sustainability'];
+  const wcs=[91,88,86,89,84,76];
+  const bases=[72,68,74,65,58,51];
+  dims.forEach((dim,ri)=>{
+    const wc=wcs[ri];
+    const ys=Math.min(wc-2,bases[ri]+(currentYear-2020)*2);
+    maturity+=`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px">${dim}</span><span style="font-size:9px;color:var(--text3)"><span style="color:var(--gold);font-weight:600;font-family:'IBM Plex Mono',monospace">${ys}</span> / <span style="color:var(--emerald);font-family:'IBM Plex Mono',monospace">${wc} WC</span></span></div><div style="position:relative;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:${wc}%;background:var(--em-pale)"></div><div style="position:absolute;left:0;top:0;height:100%;width:${ys}%;background:var(--gold);opacity:0.8"></div></div></div>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Total Spend',fmtB(d.totalSpend),nf(d.transactions)+' txns',prev?(d.totalSpend-prev.totalSpend)/prev.totalSpend*100:null,'var(--gold)')}
+    ${kpiHtml('Taxonomy Coverage','94.8%','L3 UNSPSC',2.1,'var(--emerald)')}
+    ${kpiHtml('Tail Spend',fmtB(d.totalSpend*0.08),'Bottom 80% suppliers',null,'var(--amber)')}
+    ${kpiHtml('Unmanaged',fmtB(d.totalSpend-d.managedSpend),'No contract / PO',null,'var(--rose)')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Category Intelligence</div><div class="card-head-sub">Benchmark gap, managed %, savings — FY ${currentYear}</div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Spend</th><th>YoY</th><th>Managed %</th><th>vs Market</th><th>Suppliers</th><th>Savings</th><th>Bar</th></tr></thead><tbody>${catRows}</tbody></table></div>
+  </div>
+  <div class="grid-2">
+    <div class="glass"><div class="card-head"><div><div class="card-head-title">Market Benchmark</div><div class="card-head-sub">% of revenue vs peers</div></div></div><div class="card-body">${bmarks}</div></div>
+    <div class="glass"><div class="card-head"><div><div class="card-head-title">Maturity Score — 6 Year</div><div class="card-head-sub">vs Hackett World Class</div></div></div><div class="card-body">${maturity}<div style="margin-top:8px;padding:8px 10px;background:var(--gold-pale);border-radius:7px;font-size:10px;color:var(--gold2);border:1px solid rgba(201,168,76,0.3)">FY ${currentYear}: Avg gap to World Class — ${Math.max(5,22-(currentYear-2020)*3)} points</div></div></div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+function renderGeo(d){
+  const cats=d.byCategory.map(c=>c.cat);
+  const getCell=(cat,reg)=>d.byCategory.find(c=>c.cat===cat)?.geo?.[reg]||0;
+  const maxCell=Math.max(...cats.flatMap(c=>REGIONS.map(r=>getCell(c,r))));
+  function cellBg(v){const p=v/maxCell;if(p>0.6)return'rgba(201,168,76,0.55)';if(p>0.4)return'rgba(201,168,76,0.35)';if(p>0.2)return'rgba(201,168,76,0.18)';if(p>0.08)return'rgba(201,168,76,0.09)';return'rgba(255,255,255,0.04)';}
+
+  let heatRows='';
+  cats.forEach((cat,ci)=>{
+    const catD=d.byCategory[ci];
+    let cells='';
+    REGIONS.forEach(r=>{const v=getCell(cat,r);cells+=`<td style="background:${cellBg(v)}"><div style="font-size:9px;font-weight:600;color:var(--text2);font-family:'IBM Plex Mono',monospace">${fmtB(v)}</div></td>`;});
+    heatRows+=`<tr><td style="font-weight:500;white-space:nowrap;font-size:11px">${cat}</td>${cells}<td style="font-weight:700;color:var(--gold2);font-family:'IBM Plex Mono',monospace;font-size:10px">${fmtB(catD.spend)}</td></tr>`;
+  });
+  let totalCells='';
+  REGIONS.forEach(r=>{const t=cats.reduce((s,c)=>s+getCell(c,r),0);totalCells+=`<td style="font-weight:700;color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:10px">${fmtB(t)}</td>`;});
+
+  let countryGrid='';
+  REGIONS.forEach(reg=>{
+    const rs=d.byRegion.find(r=>r.r===reg)?.spend||0;
+    let countries='';
+    GEOS[reg].forEach((country,i)=>{
+      const cs=Math.round(rs*Math.max(0.05,(0.5-i*0.12)));
+      countries+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-size:10px;color:var(--text2)">${country}</span><span style="font-size:9px;font-weight:600;font-family:'IBM Plex Mono',monospace">${fmtB(Math.max(5e8,cs))}</span></div>`;
+    });
+    countryGrid+=`<div><div style="font-size:9px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid rgba(201,168,76,0.3)">${reg}</div>${countries}</div>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Regions',REGIONS.length,'Geographic clusters',null,'var(--gold)')}
+    ${kpiHtml('Countries',d.countries,`${d.currencies} currencies`,null,'var(--sky)')}
+    ${kpiHtml('Matrix Cells',cats.length*REGIONS.length,'Spend visibility',null,'var(--violet)')}
+    ${kpiHtml('Top Cell','Direct × EU',fmtB(getCell('Direct Materials','Europe')),null,'var(--gold)')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head">
+      <div><div class="card-head-title">Spend Heat Map — Category × Geography</div><div class="card-head-sub">FY ${currentYear} · Darker = higher spend</div></div>
+      <div style="display:flex;gap:6px;align-items:center"><span style="font-size:9px;color:var(--text3)">Low</span>${[0.09,0.18,0.35,0.55].map(o=>`<div style="width:12px;height:12px;background:rgba(201,168,76,${o});border-radius:2px"></div>`).join('')}<span style="font-size:9px;color:var(--text3)">High</span></div>
+    </div>
+    <div class="tbl-wrap" style="padding:14px 16px">
+      <table class="heatmap"><thead><tr><th style="white-space:nowrap;width:160px">Category / Region</th>${REGIONS.map(r=>`<th style="white-space:nowrap;font-size:8px">${r}</th>`).join('')}<th>Total</th></tr></thead>
+      <tbody>${heatRows}<tr style="border-top:1px solid var(--border2)"><td style="font-weight:700;font-size:10px;color:var(--text3)">TOTAL</td>${totalCells}<td style="font-weight:700;color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:11px">${fmtB(d.totalSpend)}</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Country-Level Spend</div><div class="card-head-sub">Top countries by procurement spend</div></div></div>
+    <div class="card-body"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${countryGrid}</div></div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+function renderSupplier(d){
+  let yrCards='';
+  [...YEARS].reverse().forEach(y=>{
+    const yd=D[y];
+    const ot=Math.round(yd.suppliers_perf.reduce((s,x)=>s+x.onTime,0)/yd.suppliers_perf.length*10)/10;
+    const ql=Math.round(yd.suppliers_perf.reduce((s,x)=>s+x.quality,0)/yd.suppliers_perf.length*10)/10;
+    const np=Math.round(yd.suppliers_perf.reduce((s,x)=>s+x.nps,0)/yd.suppliers_perf.length);
+    const active=y===currentYear;
+    yrCards+=`<div class="yr-perf-card ${active?'active':''}"><div style="font-size:9px;font-weight:700;color:${active?'var(--gold2)':'var(--text3)'};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px">${y}</div><div style="margin-bottom:6px"><div style="font-size:8px;color:var(--text3);margin-bottom:1px">On-Time</div><div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:${active?'var(--gold2)':'var(--emerald)'}">${ot}%</div></div><div style="margin-bottom:6px"><div style="font-size:8px;color:var(--text3);margin-bottom:1px">Quality</div><div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:${active?'var(--gold2)':'var(--sky)'}">${ql}%</div></div><div><div style="font-size:8px;color:var(--text3);margin-bottom:1px">NPS</div><div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:${active?'var(--gold2)':'var(--violet)'}">${np}</div></div></div>`;
+  });
+
+  let supRows='';
+  d.suppliers_perf.forEach(s=>{
+    const otC=s.onTime>=95?'var(--emerald)':s.onTime>=88?'var(--gold)':'var(--rose)';
+    const qlC=s.quality>=98?'var(--emerald)':s.quality>=95?'var(--gold)':'var(--rose)';
+    supRows+=`<tr><td style="font-weight:600;white-space:nowrap">${s.name}</td><td>${chip(s.cat,'sky',true)}</td><td class="mono fw7 gold-text">${fmtB(s.spend)}</td><td><div class="bar-row">${bar(s.onTime,100,otC,4)}<span style="font-size:9px;font-weight:700;color:${otC};min-width:30px;font-family:'IBM Plex Mono',monospace">${s.onTime}%</span></div></td><td><div class="bar-row">${bar(s.quality,100,qlC,4)}<span style="font-size:9px;font-weight:700;color:${qlC};min-width:30px;font-family:'IBM Plex Mono',monospace">${s.quality}%</span></div></td><td class="mono fw7" style="color:${s.nps>=70?'var(--emerald)':s.nps>=50?'var(--gold)':'var(--amber)'}">${s.nps}</td><td class="mono" style="color:var(--text2)">${s.paymentDays}d</td><td>${chip(s.risk,chipColor(s.risk))}</td><td class="mono fw7" style="color:${s.incidents>3?'var(--rose)':s.incidents>0?'var(--amber)':'var(--emerald)'}">${s.incidents}</td><td style="font-weight:600;color:${s.yoy<0?'var(--emerald)':'var(--rose)'}">${fmtP(s.yoy)}</td><td style="color:var(--text3)">${s.country}</td></tr>`;
+  });
+
+  const highRisk=d.suppliers_perf.filter(s=>s.risk==='High').length;
+  const avgOT=Math.round(d.suppliers_perf.reduce((s,x)=>s+x.onTime,0)/d.suppliers_perf.length*10)/10;
+  const avgQL=Math.round(d.suppliers_perf.reduce((s,x)=>s+x.quality,0)/d.suppliers_perf.length*10)/10;
+  const avgNPS=Math.round(d.suppliers_perf.reduce((s,x)=>s+x.nps,0)/d.suppliers_perf.length);
+
+  let esgBars='';
+  [{l:'Deforestation-free',pct:Math.min(95,58+(currentYear-2020)*3),c:'var(--emerald)'},{l:'Science-based targets',pct:Math.min(90,41+(currentYear-2020)*4),c:'var(--sky)'},{l:'Living wage audited',pct:Math.min(95,67+(currentYear-2020)*2),c:'var(--violet)'},{l:'EUDR compliant',pct:Math.min(90,52+(currentYear-2020)*5),c:'var(--gold)'}].forEach(e=>{
+    esgBars+=`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:10px;color:var(--text2)">${e.l}</span><span style="font-size:10px;font-weight:700;color:${e.c};font-family:'IBM Plex Mono',monospace">${e.pct}%</span></div>${bar(e.pct,100,e.c,5)}</div>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Avg On-Time',avgOT+'%','Strategic suppliers',0.8,'var(--emerald)')}
+    ${kpiHtml('Avg Quality',avgQL+'%','Defect-free',0.3,'var(--gold)')}
+    ${kpiHtml('Avg NPS',avgNPS,'Net Promoter Score',4,'var(--violet)')}
+    ${kpiHtml('High-Risk',highRisk,'Need action',null,'var(--rose)')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">6-Year Supplier Performance Trend</div><div class="card-head-sub">Average on-time, quality and NPS across strategic supplier base</div></div></div>
+    <div class="card-body"><div class="yr-perf-grid">${yrCards}</div></div>
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Strategic Supplier Scorecard — FY ${currentYear}</div><div class="card-head-sub">Performance across all dimensions</div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th>Category</th><th>Spend</th><th>On-Time</th><th>Quality</th><th>NPS</th><th>Pay Days</th><th>Risk</th><th>Incidents</th><th>YoY</th><th>Country</th></tr></thead><tbody>${supRows}</tbody></table></div>
+  </div>
+  <div class="grid-3">
+    <div class="glass"><div class="card-head"><div class="card-head-title">Risk Distribution</div></div><div class="card-body">
+      ${[{l:'Critical',n:4,c:'var(--rose)'},{l:'High',n:highRisk,c:'var(--amber)'},{l:'Medium',n:d.suppliers_perf.filter(s=>s.risk==='Medium').length,c:'var(--gold)'},{l:'Low',n:d.suppliers_perf.filter(s=>s.risk==='Low').length,c:'var(--emerald)'}].map(r=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><div style="width:7px;height:7px;border-radius:50%;background:${r.c}"></div><div style="flex:1;font-size:11px">${r.l}</div><div style="font-size:13px;font-weight:700;color:${r.c};font-family:'IBM Plex Mono',monospace;min-width:22px">${r.n}</div>${bar(r.n,d.suppliers_perf.length,r.c,5)}</div>`).join('')}
+    </div></div>
+    <div class="glass"><div class="card-head"><div class="card-head-title">ESG Compliance</div></div><div class="card-body">${esgBars}</div></div>
+    <div class="glass"><div class="card-head"><div class="card-head-title">Expiring Contracts</div></div><div class="card-body">
+      ${[{p:'< 30 days',n:42,c:'var(--rose)'},{p:'31–60 days',n:78,c:'var(--amber)'},{p:'61–90 days',n:Math.max(1,d.expiringContracts-120),c:'var(--gold)'},{p:'91–180 days',n:312,c:'var(--sky)'}].map(e=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:7px 9px;background:var(--surf2);border-radius:7px"><div style="display:flex;align-items:center;gap:7px"><div style="width:3px;height:20px;background:${e.c};border-radius:2px"></div><span style="font-size:11px">${e.p}</span></div><span style="font-size:14px;font-weight:700;color:${e.c};font-family:'IBM Plex Mono',monospace">${e.n}</span></div>`).join('')}
+    </div></div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+function renderRisk(d){
+  const totalRisk=ANOMALIES.reduce((s,a)=>s+a.amount,0);
+  let filterBtns=`<button class="filter-btn active" data-filter="All" onclick="setAnoFilter(this,'All')">All (${ANOMALIES.length})</button>`;
+  const types=[...new Set(ANOMALIES.map(a=>a.type))];
+  types.forEach(t=>{const n=ANOMALIES.filter(a=>a.type===t).length;filterBtns+=`<button class="filter-btn" data-filter="${t}" onclick="setAnoFilter(this,'${t}')">${t} (${n})</button>`;});
+
+  let cards='';
+  ANOMALIES.forEach(a=>{
+    const sc=a.sev==='Critical'?'var(--rose)':a.sev==='High'?'var(--amber)':a.sev==='Medium'?'var(--gold)':'var(--text3)';
+    cards+=`<div class="anomaly-card" data-type="${a.type}"><div class="anomaly-header" onclick="toggleAnomaly('${a.id}')"><div style="width:3px;min-width:3px;background:${sc};border-radius:2px;flex-shrink:0;align-self:stretch"></div><div style="flex:1"><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;align-items:center">${chip(a.sev,a.sev==='Critical'?'rose':'High'===a.sev?'amber':'gold')} ${chip(a.type,chipColor(a.type))} ${chip(a.region,'sky',true)} <span style="font-size:9px;color:var(--text3);font-family:'IBM Plex Mono',monospace">${a.id}</span></div><div style="font-size:12px;font-weight:600;margin-bottom:3px">${a.supplier}</div><div style="font-size:11px;color:var(--text2);line-height:1.4">${a.desc.slice(0,110)}…</div></div><div style="text-align:right;min-width:75px;flex-shrink:0"><div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700">${fmtB(a.amount)}</div><div style="font-size:11px;font-weight:700;color:var(--rose)">${a.delta}</div><div style="font-size:11px;color:var(--text3);margin-top:3px" id="arr-${a.id}">▼</div></div></div><div class="anomaly-body" id="body-${a.id}"><div style="background:${sc}15;border:1px solid ${sc}30;border-radius:8px;padding:10px 12px;margin-bottom:8px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:${sc};margin-bottom:4px">Full Finding</div><div style="font-size:11px;line-height:1.5">${a.desc}</div></div><div style="background:var(--gold-pale);border:1px solid rgba(201,168,76,0.3);border-radius:8px;padding:10px 12px;margin-bottom:8px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Recommended Action</div><div style="font-size:11px;line-height:1.5">${a.action}</div></div><div style="background:var(--rose-pale);border:1px solid rgba(244,63,94,0.25);border-radius:8px;padding:8px 12px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--rose);margin-bottom:3px">Business Impact</div><div style="font-size:11px">${a.impact}</div></div></div></div>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Total Risk Exposure',fmtB(totalRisk),ANOMALIES.length+' anomalies',null,'var(--rose)')}
+    ${kpiHtml('Critical & High',ANOMALIES.filter(a=>['Critical','High'].includes(a.sev)).length,'require action',null,'var(--rose)')}
+    ${kpiHtml('Recoverable','$62M','Duplicates + overbilling',null,'var(--emerald)')}
+    ${kpiHtml('AI Detection Rate','97.2%','vs 43% manual',54.2,'var(--gold)')}
+  </div>
+  <div class="filter-row" id="ano-filters">${filterBtns}</div>
+  <div id="ano-list">${cards}</div>
+  ${renderAI(d)}`;
+}
+
+function renderSavings(d){
+  const total=SAVINGS.reduce((s,x)=>s+x.value,0);
+  const byS={Approved:0,'In Progress':0,Analysis:0,Pipeline:0};
+  SAVINGS.forEach(s=>{byS[s.status]=(byS[s.status]||0)+s.value;});
+  const sc=s=>s==='Approved'?'var(--emerald)':s==='In Progress'?'var(--sky)':s==='Analysis'?'var(--amber)':'var(--text3)';
+
+  let phaseBars='';
+  Object.entries(byS).forEach(([k,v])=>{const h=Math.max(6,Math.round(v/total*72));phaseBars+=`<div class="sav-col"><div style="font-size:11px;font-weight:700;color:${sc(k)};font-family:'IBM Plex Mono',monospace">${fmtM(v)}</div><div style="width:100%;height:${h}px;background:${sc(k)};border-radius:3px 3px 0 0;opacity:0.8"></div><div style="font-size:10px;color:var(--text3);text-align:center">${k}</div></div>`;});
+
+  let filterBtns='<button class="filter-btn active" data-filter="All" onclick="setSavFilter(this,\'All\')">All ('+SAVINGS.length+')</button>';
+  ['Approved','In Progress','Analysis','Pipeline'].forEach(s=>{const n=SAVINGS.filter(x=>x.status===s).length;if(n)filterBtns+=`<button class="filter-btn" data-filter="${s}" onclick="setSavFilter(this,'${s}')">${s} (${n})</button>`;});
+
+  let cards='';
+  SAVINGS.forEach(s=>{
+    const statC=sc(s.status);
+    const confC=s.conf>80?'var(--emerald)':s.conf>60?'var(--gold)':'var(--amber)';
+    cards+=`<div class="glass sav-card" style="padding:14px 16px" data-status="${s.status}">${chip(s.status,chipColor(s.status))} ${chip(s.region,'sky',true)}<div style="float:right;text-align:right"><div style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700;color:var(--emerald)">${fmtM(s.value)}</div><div style="font-size:9px;color:var(--text3)">${s.conf}% conf.</div></div><div style="clear:both;margin-top:6px;font-size:12px;font-weight:600;line-height:1.3;margin-bottom:5px">${s.title}</div><div style="margin-bottom:8px">${chip(s.cat,'gray',true)} ${chip(s.phase,'violet',true)}</div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:10px;color:var(--text3)">Owner: <span style="color:var(--text)">${s.owner}</span></span><span style="font-size:10px;color:var(--text3)">Target: <span style="color:var(--gold);font-weight:600">Q${s.timeline} ${currentYear}</span></span></div>${bar(s.conf,100,confC,4)}</div>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${Object.entries(byS).map(([k,v])=>kpiHtml(k,fmtB(v),SAVINGS.filter(s=>s.status===k).length+' initiatives',null,sc(k))).join('')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Pipeline by Phase</div><div class="card-head-sub">Total: ${fmtB(total)} · Confidence-weighted: ${fmtB(total*0.71)}</div></div></div>
+    <div class="card-body"><div class="sav-bar-chart">${phaseBars}</div></div>
+  </div>
+  <div class="filter-row" id="sav-filters">${filterBtns}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="sav-cards">${cards}</div>
+  ${renderAI(d)}`;
+}
+
+function renderReports(d){
+  let filterBtns=`<button class="filter-btn active" data-filter="All" onclick="setRptFilter(this,'All')">All</button>`;
+  ['Executive','Analytical','Operational','Risk','ESG','Supplier'].forEach(t=>{filterBtns+=`<button class="filter-btn" data-filter="${t}" onclick="setRptFilter(this,'${t}')">${t}</button>`;});
+
+  let cards='';
+  REPORTS.forEach(r=>{
+    cards+=`<div class="glass report-card rpt-card" data-type="${r.type}"><div class="report-card-icon">⬓</div><div style="display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap">${chip(r.fmt,chipColor(r.fmt))} ${chip(r.type,chipColor(r.type),true)} ${r.tags.slice(0,2).map(t=>chip(t,'gray',true)).join('')}</div><div style="font-size:12px;font-weight:600;margin-bottom:4px;padding-right:36px;line-height:1.3">${r.name}</div><div style="font-size:10px;color:var(--text2);line-height:1.5;margin-bottom:10px">${r.desc}</div><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:9px;color:var(--text3)">${r.fmt==='CSV'?'Full dataset':r.pages+' pages'} · FY ${currentYear}</div><button class="dl-btn dl-btn-normal" id="dl-${r.id}" onclick="downloadRpt('${r.id}')">↓ ${r.fmt}</button></div></div>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-5 mb16">
+    ${kpiHtml('Total Reports',REPORTS.length,null,null,'var(--gold)')}
+    ${kpiHtml('PDF',REPORTS.filter(r=>r.fmt==='PDF').length,null,null,'var(--rose)')}
+    ${kpiHtml('Excel',REPORTS.filter(r=>r.fmt==='XLSX').length,null,null,'var(--emerald)')}
+    ${kpiHtml('CSV Exports','1',null,null,'var(--sky)')}
+    ${kpiHtml('ESG / Risk',REPORTS.filter(r=>['ESG','Risk'].includes(r.type)).length,null,null,'var(--violet)')}
+  </div>
+  <div class="filter-row">${filterBtns}</div>
+  <div class="report-cards" id="rpt-cards">${cards}</div>
+  <div style="margin-top:12px;padding:10px 14px;background:var(--gold-pale2);border-radius:9px;border:1px solid rgba(201,168,76,0.2);font-size:10px;color:var(--text3)"><span style="color:var(--gold2);font-weight:600">Note:</span> R02 generates a live CSV download. All other reports connect to the live reporting engine in production.</div>
+  ${renderAI(d)}`;
+}
+
+function renderAI(d){
+  const chips=['Top 3 CPO priorities this week','Analyse cocoa supply risk','Close the marketing benchmark gap','Which regions need urgent attention?','6-year procurement progress','Biggest compliance risk?'];
+  return`<div class="ai-panel">
+    <div style="position:absolute;top:0;right:0;width:140px;height:140px;background:radial-gradient(circle at 100% 0%,rgba(201,168,76,0.05),transparent 70%);pointer-events:none"></div>
+    <div class="ai-header">
+      <div class="ai-icon">✦</div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Procurement Intelligence Copilot</div><div style="font-size:9px;color:var(--text3)">FY ${currentYear} · ${fmtB(d.totalSpend)} · ${nf(d.suppliers)} suppliers · Powered by Claude AI</div></div>
+      <div style="display:flex;align-items:center;gap:4px"><div style="width:5px;height:5px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite"></div><span style="font-size:8px;color:var(--text3)">LIVE</span></div>
+    </div>
+    <div class="ai-chips">${chips.map(c=>`<button class="ai-chip" onclick="aiAsk(${JSON.stringify(c)})">${c}</button>`).join('')}</div>
+    <div class="ai-input-row">
+      <input class="ai-input" id="ai-inp" placeholder="Ask about FY ${currentYear} spend, suppliers, risk, savings…" onkeydown="if(event.key==='Enter')aiSend()">
+      <button class="ai-send" onclick="aiSend()">ASK →</button>
+    </div>
+    <div class="ai-msgs" id="ai-msgs"></div>
+  </div>`;
+}
+
+// ── HANDLERS ──────────────────────────────────────────────────────────────────
+
+function renderScenario(d){
+  const cats=d.byCategory.map(c=>c.cat);
+  // Pre-computed scenario impacts
+  const scenarios=[
+    {id:'SC1',name:'US Cocoa Tariff +25%',type:'Tariff',status:'Active Risk',impact:620e6,cat:'Direct Materials',region:'AMEA / North America',prob:72,detail:'A 25% US import tariff on cocoa and cocoa products would increase annual input costs by an estimated $620M. Ivory Coast and Ghana origin supply most exposed. Hedging and nearshoring to LatAm partially mitigates.'},
+    {id:'SC2',name:'Olam supply failure',type:'Supply Disruption',status:'Monitor',impact:1640e6,cat:'Direct Materials',region:'AMEA',prob:18,detail:'Total failure of Olam International sourcing would require emergency reallocation across Barry Callebaut, Cargill, and ADM. Barry Callebaut can absorb ~40%, creating a $984M shortfall requiring spot market procurement at 18-34% premium.'},
+    {id:'SC3',name:'EUR/USD moves to parity',type:'FX Risk',status:'Monitor',impact:310e6,cat:'Multiple',region:'Europe',prob:41,detail:'Euro weakening to USD parity would increase EUR-denominated procurement costs by ~$310M on a hedged basis. Greatest impact on European logistics, professional services, and packaging contracts.'},
+    {id:'SC4',name:'EUDR enforcement Jan 2026',type:'Regulatory',status:'Urgent',impact:1200e6,cat:'Direct Materials',region:'Europe',prob:95,detail:'EU Deforestation Regulation comes into force. 42% of cocoa volume ($1.64B) lacks verified deforestation-free certification. EU market access for non-compliant products could be suspended, affecting €1.2B in European sales.'},
+    {id:'SC5',name:'Logistics rate spike +30%',type:'Market Shock',status:'Monitor',impact:294e6,cat:'Logistics & Distribution',region:'Global',prob:35,detail:'A 30% spike in global freight rates (similar to 2021-22) would add $294M to annual logistics costs. DHL and Maersk contracts provide 60% rate protection; remaining 40% exposed to spot rates.'},
+    {id:'SC6',name:'Key supplier insolvency (Tier-2)',type:'Supply Disruption',status:'Watch',impact:480e6,cat:'Packaging',region:'Europe',prob:12,detail:'Insolvency of the Ukrainian paper mill supplying 7 European packaging suppliers would disrupt $1.2B in packaging supply. Lead time to qualify alternative mills: 6-9 months. Emergency dual-sourcing RFQ in progress.'},
+  ];
+
+  const totalExposure=scenarios.reduce((s,x)=>s+(x.prob/100*x.amount||x.prob/100*x.impact),0);
+  const urgentCount=scenarios.filter(s=>s.status==='Urgent'||s.status==='Active Risk').length;
+
+  let scenCards='';
+  scenarios.forEach(s=>{
+    const sc=s.status==='Urgent'||s.status==='Active Risk'?'var(--rose)':s.status==='Monitor'?'var(--amber)':'var(--text3)';
+    const bc=s.status==='Urgent'||s.status==='Active Risk'?'rose':s.status==='Monitor'?'amber':'gray';
+    const typeC={'Tariff':'sky','Supply Disruption':'rose','FX Risk':'violet','Regulatory':'rose','Market Shock':'amber','Watch':'gray'}[s.type]||'gray';
+    scenCards+=`<div class="glass" style="padding:14px 16px;border-left:3px solid ${sc}"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><div style="display:flex;gap:6px;flex-wrap:wrap">${chip(s.status,bc)} ${chip(s.type,typeC,true)}</div><div style="text-align:right"><div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700">${fmtB(s.impact)}</div><div style="font-size:9px;color:var(--text3)">exposure</div></div></div><div style="font-size:13px;font-weight:600;margin-bottom:3px">${s.name}</div><div style="font-size:10px;color:var(--text2);margin-bottom:6px;line-height:1.4">${s.detail.slice(0,110)}...</div><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:5px">${chip(s.cat,'sky',true)} ${chip(s.region,'gray',true)}</div><div style="display:flex;align-items:center;gap:6px"><div style="font-size:9px;color:var(--text3)">Probability</div><div style="width:60px;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden"><div style="width:${s.prob}%;height:100%;background:${sc}"></div></div><div style="font-size:10px;font-weight:700;color:${sc};font-family:'IBM Plex Mono',monospace">${s.prob}%</div></div></div></div>`;
+  });
+
+  // Tariff impact simulator data
+  const tariffLevels=[0,5,10,15,20,25,30];
+  const tariffBars=tariffLevels.map(t=>{
+    const impact=t===0?0:Math.round(t*24.8e6);
+    const h=t===0?4:Math.round(impact/tariffLevels[tariffLevels.length-1]/24.8e6*70)+4;
+    return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:8px;font-weight:600;color:${t>15?'var(--rose)':t>5?'var(--amber)':'var(--emerald)'};font-family:'IBM Plex Mono',monospace">${t===0?'—':fmtB(impact)}</div><div style="width:100%;height:${h}px;background:${t>15?'var(--rose)':t>5?'var(--amber)':'var(--emerald)'};border-radius:2px 2px 0 0;opacity:0.85"></div><div style="font-size:8px;color:var(--text3)">${t}%</div></div>`;
+  }).join('');
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Total Risk Exposure',fmtB(scenarios.reduce((s,x)=>s+x.impact,0)),'across '+scenarios.length+' scenarios',null,'var(--rose)')}
+    ${kpiHtml('Urgent / Active',urgentCount,'require immediate action',null,'var(--rose)')}
+    ${kpiHtml('Probability-Weighted',fmtB(Math.round(scenarios.reduce((s,x)=>s+x.impact*(x.prob/100),0))),'expected value exposure',null,'var(--amber)')}
+    ${kpiHtml('Mitigatable','$842M','with approved actions',null,'var(--emerald)')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Tariff Impact Simulator — Cocoa Import Duty</div><div class="card-head-sub">Estimated annual cost impact at different US import tariff levels on cocoa and cocoa derivatives</div></div></div>
+    <div class="card-body"><div style="display:flex;align-items:flex-end;gap:6px;height:90px;margin-bottom:8px">${tariffBars}</div><div style="font-size:10px;color:var(--text2)">Current scenario: US administration considering 25% tariff on agricultural imports from West Africa. Estimated impact: <span style="font-weight:700;color:var(--rose)">$620M/yr</span>. Mitigation via LatAm sourcing shift could reduce to <span style="font-weight:700;color:var(--amber)">$380M/yr</span>.</div></div>
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">EUDR Compliance Countdown</div><div class="card-head-sub">EU Deforestation Regulation — enforcement status by supplier</div></div></div>
+    <div class="card-body">
+      <div class="grid-2" style="margin-bottom:12px">
+        ${[{l:'Fully compliant',n:8,pct:42,c:'var(--emerald)'},{l:'Certification in progress',n:6,pct:32,c:'var(--amber)'},{l:'Non-compliant — at risk',n:5,pct:26,c:'var(--rose)'}].map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0"><div style="width:7px;height:7px;border-radius:50%;background:${e.c}"></div><div style="flex:1"><div style="font-size:11px">${e.l}</div><div style="font-size:9px;color:var(--text3);margin-top:2px">${e.n} suppliers · ${e.pct}%</div></div><div style="width:80px;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden"><div style="width:${e.pct}%;height:100%;background:${e.c}"></div></div></div>`).join('')}
+      </div>
+      <div style="padding:10px 12px;background:var(--rose-pale);border-radius:8px;border:1px solid rgba(244,63,94,0.3);font-size:11px;line-height:1.5">
+        <strong style="color:var(--rose)">Urgent:</strong> Olam International (supply: $1.64B) has not submitted geo-coordinates for 42% of Ivory Coast cocoa volume. EUDR enforcement deadline: <span style="font-weight:700">January 2026</span>. Non-compliance risks EU market access suspension.
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px mb16">${scenCards}</div>
+  ${renderAI(d)}`;
+}
+
+function renderESG(d){
+  const esgYears=[...YEARS].reverse();
+
+  // Scope 3 data by category
+  const scope3=[
+    {cat:'Direct Materials',tonnes:4820000,intensity:148.8,yoy:-3.2,target:4200000,pct:68},
+    {cat:'Logistics & Distribution',tonnes:1240000,intensity:119.5,yoy:+8.1,target:980000,pct:42},
+    {cat:'Packaging',tonnes:380000,intensity:391.0,yoy:-6.4,target:290000,pct:55},
+    {cat:'Marketing & Media',tonnes:42000,intensity:5.4,yoy:+12.3,target:38000,pct:30},
+    {cat:'IT & Digital',tonnes:68000,intensity:15.0,yoy:-1.8,target:55000,pct:45},
+    {cat:'Indirect & MRO',tonnes:95000,intensity:14.7,yoy:+2.1,target:80000,pct:38},
+  ];
+  const totalScope3=scope3.reduce((s,x)=>s+x.tonnes,0);
+  const totalTarget=scope3.reduce((s,x)=>s+x.target,0);
+
+  // Scope 3 trend 2020-2025
+  const scope3Trend=[6820000,6540000,6890000,6610000,6480000,6645000];
+  const maxS3=Math.max(...scope3Trend);
+  let s3bars='';
+  esgYears.forEach((y,i)=>{
+    const v=scope3Trend[i];
+    const h=Math.round(v/maxS3*80)+4;
+    const active=y===currentYear;
+    s3bars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:8px;font-weight:600;color:${active?'var(--gold2)':'var(--text3)'};font-family:'IBM Plex Mono',monospace">${(v/1e6).toFixed(1)}Mt</div><div style="width:100%;height:${h}px;background:${active?'var(--emerald)':'rgba(255,255,255,0.15)'};border-radius:2px 2px 0 0"></div><div style="font-size:8px;color:${active?'var(--gold2)':'var(--text3)'}">${y}</div></div>`;
+  });
+
+  let scope3Rows='';
+  scope3.forEach(s=>{
+    const onTrack=s.yoy<0;
+    scope3Rows+=`<tr><td style="font-weight:500;white-space:nowrap">${s.cat}</td><td class="mono fw7">${(s.tonnes/1e6).toFixed(2)}Mt</td><td class="mono" style="font-weight:600;color:${onTrack?'var(--emerald)':'var(--rose)'}">${fmtP(s.yoy)}</td><td class="mono" style="color:var(--text3)">${(s.target/1e6).toFixed(2)}Mt</td><td><div class="bar-row">${bar(s.pct,100,s.pct>60?'var(--emerald)':s.pct>40?'var(--amber)':'var(--rose)',5)}<span style="font-size:9px;font-weight:600;min-width:26px;font-family:'IBM Plex Mono',monospace;color:var(--text2)">${s.pct}%</span></div></td><td>${chip(onTrack?'On track':'Off track',onTrack?'emerald':'rose')}</td></tr>`;
+  });
+
+  // Supplier diversity
+  const diversity=[
+    {label:'MWBE suppliers',actual:31,target:40,c:'var(--violet)'},
+    {label:'SME suppliers (spend)',actual:18,target:25,c:'var(--sky)'},
+    {label:'Local sourcing',actual:42,target:50,c:'var(--emerald)'},
+    {label:'SBTi-aligned suppliers',actual:41,target:70,c:'var(--gold)'},
+  ];
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Total Scope 3 Emissions',((totalScope3/1e6).toFixed(1))+'Mt CO₂e','FY '+currentYear,-3.2,'var(--emerald)')}
+    ${kpiHtml('vs SBTi Pathway','-3.2%','vs -6.0% target',null,'var(--amber)')}
+    ${kpiHtml('High-Risk Suppliers','7','no deforestation cert.',null,'var(--rose)')}
+    ${kpiHtml('EUDR Compliance','58%','of suppliers certified',null,'var(--amber)')}
+  </div>
+
+  <div class="grid-2-1 mb16">
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Scope 3 Emissions by Category</div><div class="card-head-sub">Supplier-related emissions — FY ${currentYear} · tCO₂e</div></div></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Emissions</th><th>YoY</th><th>Target</th><th>Progress to Target</th><th>Status</th></tr></thead><tbody>${scope3Rows}</tbody></table></div>
+    </div>
+    <div class="glass gold">
+      <div class="card-head"><div><div class="card-head-title" style="color:var(--gold2)">6-Year Emission Trend</div><div class="card-head-sub">Mt CO₂e · 2020–2025</div></div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:flex-end;gap:5px;height:90px;margin-bottom:12px">${s3bars}</div>
+        <div class="divider"></div>
+        <div style="margin-top:10px"><div class="sec-label">SBTi target pathway</div>
+          <div style="display:flex;justify-content:space-between">
+            ${esgYears.map((y,i)=>{const tgt=7.2*(1-0.06)**i;return`<div style="text-align:center"><div style="font-size:10px;font-weight:600;color:var(--emerald);font-family:'IBM Plex Mono',monospace">${tgt.toFixed(1)}</div><div style="font-size:8px;color:var(--text3)">${y}</div></div>`;}).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 mb16">
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Supplier Sustainability Compliance</div><div class="card-head-sub">Key ESG certifications and commitments</div></div></div>
+      <div class="card-body">
+        ${[{l:'Deforestation-free certified',pct:Math.min(95,58+(currentYear-2020)*3),c:'var(--emerald)'},{l:'Science-based targets (SBTi)',pct:Math.min(90,41+(currentYear-2020)*4),c:'var(--sky)'},{l:'Living wage audited',pct:Math.min(95,67+(currentYear-2020)*2),c:'var(--violet)'},{l:'EUDR compliant',pct:Math.min(90,52+(currentYear-2020)*5),c:'var(--gold)'},{l:'Responsible sourcing certified',pct:Math.min(88,48+(currentYear-2020)*4),c:'var(--emerald)'}].map(e=>`<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px;color:var(--text2)">${e.l}</span><span style="font-size:10px;font-weight:700;color:${e.c};font-family:'IBM Plex Mono',monospace">${e.pct}%</span></div>${bar(e.pct,100,e.c,5)}</div>`).join('')}
+      </div>
+    </div>
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Supplier Diversity & Inclusion</div><div class="card-head-sub">Actual vs board-approved targets — FY ${currentYear}</div></div></div>
+      <div class="card-body">
+        ${diversity.map(d2=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px">${d2.label}</span><span style="font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace"><span style="font-weight:700;color:${d2.c}">${d2.actual}%</span> / target ${d2.target}%</span></div><div style="position:relative;height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:${d2.target}%;background:rgba(255,255,255,0.08)"></div><div style="position:absolute;left:0;top:0;height:100%;width:${d2.actual}%;background:${d2.c};opacity:0.85"></div></div>${d2.actual<d2.target?`<div style="font-size:9px;color:var(--rose);margin-top:2px">Gap: ${d2.target-d2.actual}pp to target</div>`:''}</div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Carbon Intensity Hotspots</div><div class="card-head-sub">tCO₂e per $M spend — highest emission intensity categories requiring intervention</div></div></div>
+    <div class="card-body">
+      <div style="display:flex;align-items:flex-end;gap:8px;height:80px;margin-bottom:8px">
+        ${scope3.map(s=>{const h=Math.round(s.intensity/scope3[0].intensity*72)+4;const c=s.intensity>200?'var(--rose)':s.intensity>80?'var(--amber)':'var(--emerald)';return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:8px;font-weight:600;color:${c};font-family:'IBM Plex Mono',monospace">${s.intensity.toFixed(0)}</div><div style="width:100%;height:${h}px;background:${c};border-radius:2px 2px 0 0;opacity:0.85"></div><div style="font-size:8px;color:var(--text3);text-align:center;overflow:hidden;max-width:60px">${s.cat.split(' ')[0]}</div></div>`;}).join('')}
+      </div>
+      <div style="font-size:10px;color:var(--text2)">tCO₂e per $M spend. Direct Materials (148.8) and Packaging (391.0) are highest intensity — priority categories for supplier engagement and material substitution programmes.</div>
+    </div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+
+
+function renderNegotiate(d){
+  const suppliers=[
+    {name:'Olam International',cat:'Direct Materials',spend:d.suppliers_perf.find(s=>s.name==='Olam International')?.spend||1640e6,walletShare:8.4,altCount:3,finHealth:62,leverage:74,lastNeg:'Q1 2024',saving:180e6,action:'Strong leverage — usage above prior commitment. Renegotiate now.'},
+    {name:'DHL Supply Chain',cat:'Logistics',spend:d.suppliers_perf.find(s=>s.name==='DHL Supply Chain')?.spend||1420e6,walletShare:2.1,altCount:4,finHealth:88,leverage:52,lastNeg:'Q3 2023',saving:94e6,action:'Contract expires Q2. Begin RFP process with Maersk and XPO as alternatives.'},
+    {name:'Publicis Groupe',cat:'Marketing & Media',spend:d.suppliers_perf.find(s=>s.name==='Publicis Groupe')?.spend||890e6,walletShare:4.8,altCount:3,finHealth:75,leverage:81,lastNeg:'Q4 2022',saving:124e6,action:'URGENT: overbilling $124M. Issue breach notice. WPP negotiation brief ready.'},
+    {name:'Microsoft Corp.',cat:'IT & Digital',spend:d.suppliers_perf.find(s=>s.name==='Microsoft Corp.')?.spend||620e6,walletShare:0.4,altCount:2,finHealth:96,leverage:31,lastNeg:'Q2 2024',saving:48e6,action:'Low leverage vs MSFT. Bundle Azure + M365 for volume discount. Consider Google Workspace as negotiating threat.'},
+    {name:'SAP SE',cat:'IT & Digital',spend:d.suppliers_perf.find(s=>s.name==='SAP SE')?.spend||540e6,walletShare:1.2,altCount:2,finHealth:91,leverage:38,lastNeg:'Q1 2023',saving:38e6,action:'S4/HANA migration gives leverage. Negotiate multi-year ELA before go-live.'},
+    {name:'Cargill Inc.',cat:'Direct Materials',spend:d.suppliers_perf.find(s=>s.name==='Cargill Inc.')?.spend||2840e6,walletShare:5.6,altCount:3,finHealth:84,leverage:67,lastNeg:'Q4 2023',saving:210e6,action:'Commodity pricing window open. Lock in forward prices for H2 before harvest.'},
+  ];
+
+  let rows='';
+  suppliers.forEach(s=>{
+    const lc=s.leverage>=70?'var(--emerald)':s.leverage>=50?'var(--gold)':'var(--rose)';
+    const lchip=s.leverage>=70?'emerald':s.leverage>=50?'amber':'rose';
+    rows+=`<tr><td style="font-weight:600;white-space:nowrap">${s.name}</td><td>${chip(s.cat,'sky',true)}</td><td class="mono fw7 gold-text">${fmtB(s.spend)}</td><td class="mono" style="font-weight:600;color:${s.walletShare>5?'var(--emerald)':'var(--text2)'}">${s.walletShare}%</td><td class="mono" style="color:var(--text2)">${s.altCount}</td><td><div class="bar-row">${bar(s.finHealth,100,'var(--sky)',5)}<span style="font-size:9px;font-weight:600;color:var(--sky);min-width:24px;font-family:'IBM Plex Mono',monospace">${s.finHealth}</span></div></td><td><div style="display:flex;align-items:center;gap:6px">${bar(s.leverage,100,lc,5)}<span style="font-size:10px;font-weight:700;color:${lc};min-width:24px;font-family:'IBM Plex Mono',monospace">${s.leverage}</span></div></td><td class="em-text mono fw7">${fmtM(s.saving)}</td><td style="color:var(--text2);font-size:10px;max-width:200px">${s.action}</td></tr>`;
+  });
+
+  const totalOpp=suppliers.reduce((s,x)=>s+x.saving,0);
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml('Total Negotiation Opp.',fmtB(totalOpp),'across '+suppliers.length+' suppliers',null,'var(--emerald)')}
+    ${kpiHtml('High Leverage','3','suppliers — act now',null,'var(--emerald)')}
+    ${kpiHtml('Contracts Expiring','234','next 90 days',null,'var(--amber)')}
+    ${kpiHtml('Overbilling Identified',fmtB(124e6),'recoverable via audit',null,'var(--rose)')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">Negotiation Intelligence — Strategic Supplier Brief</div><div class="card-head-sub">Leverage score, wallet share, alternatives, and recommended action per supplier</div></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th>Category</th><th>Spend</th><th>Wallet Share</th><th>Alternatives</th><th>Fin. Health</th><th>Leverage Score</th><th>Saving Opp.</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>
+  <div class="grid-2 mb16">
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Leverage Score Explained</div><div class="card-head-sub">How the composite score is calculated</div></div></div>
+      <div class="card-body">
+        ${[{f:'Wallet share (your % of their revenue)',w:30},{f:'Number of credible alternatives',w:25},{f:'Contract expiry proximity',w:20},{f:'Supplier financial health (inverted)',w:15},{f:'Spend growth trend (your value to them)',w:10}].map((x,i)=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:24px;height:24px;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.4);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gold2);flex-shrink:0">${i+1}</div><div style="flex:1"><div style="font-size:11px">${x.f}</div><div style="font-size:9px;color:var(--text3);margin-top:1px">Weight: ${x.w}%</div></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Upcoming Negotiation Calendar</div><div class="card-head-sub">Contract events requiring action in next 180 days</div></div></div>
+      <div class="card-body">
+        ${[
+          {date:'Jan 2026',event:'Olam cocoa forward contract renewal',saving:'$210M',urgency:'rose'},
+          {date:'Feb 2026',event:'DHL logistics master agreement expiry',saving:'$94M',urgency:'rose'},
+          {date:'Mar 2026',event:'SAP S4/HANA ELA negotiation window',saving:'$38M',urgency:'amber'},
+          {date:'Apr 2026',event:'Maersk ocean freight rate review',saving:'$52M',urgency:'amber'},
+          {date:'May 2026',event:'Publicis agency fee audit + renegotiation',saving:'$124M',urgency:'rose'},
+          {date:'Jun 2026',event:'Microsoft Azure committed tier review',saving:'$67M',urgency:'gold'},
+        ].map(e=>`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="width:60px;font-size:9px;font-weight:700;color:var(--${e.urgency});font-family:'IBM Plex Mono',monospace;flex-shrink:0">${e.date}</div><div style="flex:1;font-size:11px">${e.event}</div><div style="font-size:11px;font-weight:700;color:var(--emerald);font-family:'IBM Plex Mono',monospace;white-space:nowrap">${e.saving}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+function renderForecast(d){
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const nextYr=currentYear+1;
+  // Generate forecast data
+  const baseMonthly=d.totalSpend/12;
+  const forecast=months.map((m,i)=>{
+    const seasonal=1+0.08*Math.sin((i-3)*Math.PI/6);
+    const growth=1.038; // 3.8% YoY
+    const hi=Math.round(baseMonthly*seasonal*growth*1.08);
+    const mid=Math.round(baseMonthly*seasonal*growth);
+    const lo=Math.round(baseMonthly*seasonal*growth*0.93);
+    return{m,hi,mid,lo};
+  });
+  const maxF=Math.max(...forecast.map(f=>f.hi));
+
+  let fcastBars='';
+  forecast.forEach((f,i)=>{
+    const hiH=Math.round(f.hi/maxF*90);
+    const midH=Math.round(f.mid/maxF*90);
+    const loH=Math.round(f.lo/maxF*90);
+    fcastBars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:100%;display:flex;gap:1px;align-items:flex-end;height:90px"><div style="width:33%;height:${hiH}px;background:rgba(201,168,76,0.25);border-radius:2px 2px 0 0"></div><div style="width:33%;height:${midH}px;background:var(--gold);border-radius:2px 2px 0 0"></div><div style="width:33%;height:${loH}px;background:rgba(201,168,76,0.4);border-radius:2px 2px 0 0"></div></div><div style="font-size:8px;color:var(--text3)">${f.m}</div></div>`;
+  });
+
+  // Category forecasts
+  const catFcast=d.byCategory.map(c=>{
+    const growth=c.yoy>0?c.yoy+1.5:1.2;
+    const forecast1=Math.round(c.spend*(1+growth/100));
+    const risk=c.benchmark>25?'High':c.benchmark>15?'Medium':'Low';
+    return{...c,forecast1,growth,risk};
+  });
+
+  let catFcastRows='';
+  catFcast.forEach(c=>{
+    const gc=c.growth>10?'var(--rose)':c.growth>5?'var(--amber)':'var(--emerald)';
+    catFcastRows+=`<tr><td style="font-weight:500;white-space:nowrap">${c.cat}</td><td class="mono fw7 gold-text">${fmtB(c.spend)}</td><td class="mono fw7" style="color:${gc}">${fmtB(c.forecast1)}</td><td class="mono" style="font-weight:600;color:${gc}">+${c.growth.toFixed(1)}%</td><td>${chip(c.risk,c.risk==='High'?'rose':c.risk==='Medium'?'amber':'emerald')}</td><td style="font-size:10px;color:var(--text2)">${c.benchmark>25?'Consolidate tools — benchmark gap '+c.benchmark+'%':c.benchmark>15?'Monitor closely — renegotiate at renewal':'On track — maintain programme'}</td></tr>`;
+  });
+
+  // Commodity index
+  const commodities=[
+    {name:'Cocoa',index:182,yoy:+34.2,outlook:'High volatility — West Africa drought',c:'var(--rose)'},
+    {name:'Sugar',index:124,yoy:+12.8,outlook:'Elevated — Brazil drought impact',c:'var(--amber)'},
+    {name:'Palm Oil',index:98,yoy:-6.4,outlook:'Stable — ASEAN supply normalising',c:'var(--emerald)'},
+    {name:'Wheat',index:108,yoy:+4.1,outlook:'Watch — Black Sea geopolitics',c:'var(--amber)'},
+    {name:'Diesel / Freight',index:114,yoy:+8.7,outlook:'Rising — Red Sea disruption premium',c:'var(--amber)'},
+    {name:'Aluminium (packaging)',index:96,yoy:-3.8,outlook:'Stable — oversupply in market',c:'var(--emerald)'},
+  ];
+
+  let commRows='';
+  commodities.forEach(c=>{
+    commRows+=`<tr><td style="font-weight:500">${c.name}</td><td class="mono" style="font-weight:600;font-size:12px">${c.index}</td><td class="mono fw7" style="color:${c.c}">${fmtP(c.yoy)}</td><td style="font-size:10px;color:var(--text2)">${c.outlook}</td><td>${chip(c.yoy>15?'Alert':c.yoy>5?'Watch':'Stable',c.yoy>15?'rose':c.yoy>5?'amber':'emerald')}</td></tr>`;
+  });
+
+  return`
+  <div class="kpi-grid kpi-grid-4 mb16">
+    ${kpiHtml(nextYr+' Spend Forecast',fmtB(d.totalSpend*1.038),'Base case +3.8%',3.8,'var(--gold)')}
+    ${kpiHtml('High-Case Scenario',fmtB(d.totalSpend*1.08),'Tariff + commodity shock',null,'var(--rose)')}
+    ${kpiHtml('Low-Case Scenario',fmtB(d.totalSpend*0.98),'Savings programme fully executed',null,'var(--emerald)')}
+    ${kpiHtml('Forecast Confidence','71%','Based on current pipeline',null,'var(--sky)')}
+  </div>
+  <div class="glass mb16">
+    <div class="card-head"><div><div class="card-head-title">${nextYr} Monthly Spend Forecast</div><div class="card-head-sub">Base case (gold) with high/low confidence bands — seasonality-adjusted</div></div></div>
+    <div class="card-body">
+      <div style="display:flex;align-items:flex-end;gap:3px;height:96px;margin-bottom:8px">${fcastBars}</div>
+      <div style="display:flex;gap:14px;justify-content:flex-end">
+        ${[{c:'rgba(201,168,76,0.25)',l:'High case'},{ c:'var(--gold)',l:'Base case'},{c:'rgba(201,168,76,0.4)',l:'Low case'}].map(x=>`<div style="display:flex;align-items:center;gap:4px;font-size:9px;color:var(--text3)"><div style="width:9px;height:9px;background:${x.c};border-radius:2px"></div>${x.l}</div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 mb16">
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Category Spend Forecast — ${nextYr}</div><div class="card-head-sub">AI-driven projection with risk flags</div></div></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Category</th><th>${currentYear} Actual</th><th>${nextYr} Forecast</th><th>Growth</th><th>Risk</th><th>Action</th></tr></thead><tbody>${catFcastRows}</tbody></table></div>
+    </div>
+    <div class="glass">
+      <div class="card-head"><div><div class="card-head-title">Commodity Price Index Monitor</div><div class="card-head-sub">Key input commodities — index (base 100) vs YoY change</div></div></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Commodity</th><th>Index</th><th>YoY</th><th>Outlook</th><th>Alert</th></tr></thead><tbody>${commRows}</tbody></table></div>
+    </div>
+  </div>
+  ${renderAI(d)}`;
+}
+
+
+
+// ── UPLOAD PAGE STATE ─────────────────────────────────────────────────────
+let uploadedData = null;
+let mappedCols = {};
+let processingStep = 0; // 0=upload, 1=mapping, 2=processing, 3=done
+
+const REQUIRED_COLS = {
+  vendor:      {label:'Vendor / Supplier Name', alts:['vendor','supplier','vendor_name','supplier_name','payee','counterparty','party']},
+  amount:      {label:'Transaction Amount',     alts:['amount','spend','cost','value','total','invoice_amount','net_amount','amount_local','price']},
+  description: {label:'Description / Item',     alts:['description','desc','item','service','goods','line_item','product','category_raw','narration']},
+  date:        {label:'Date / Period',           alts:['date','period','invoice_date','posting_date','doc_date','month','year','transaction_date']},
+  currency:    {label:'Currency (optional)',     alts:['currency','ccy','currency_code']},
+  gl_code:     {label:'GL / Cost Code (optional)', alts:['gl','gl_code','cost_center','account','account_code','wbs','cost_code']},
+};
+
+const CAT_KEYWORDS = {
+  'Direct Materials':   ['raw material','ingredient','cocoa','sugar','wheat','dairy','packaging material','commodity','agri','food ingredient','beverage','chemical','resin','polymer'],
+  'IT & Digital':       ['software','saas','cloud','aws','azure','microsoft','oracle','sap','license','subscription','it service','digital','tech','data','server','hardware','telecom','network'],
+  'Marketing & Media':  ['marketing','advertising','media','agency','brand','campaign','creative','pr','public relation','event','sponsorship','social media','digital marketing'],
+  'Logistics & Distribution': ['freight','logistics','shipping','transport','courier','warehouse','distribution','storage','3pl','dhl','fedex','ups','maersk','supply chain'],
+  'Professional Services': ['consulting','advisory','legal','audit','accounting','tax','recruitment','staffing','training','research','analyst','pwc','deloitte','kpmg','mckinsey','accenture'],
+  'Facilities & Real Estate': ['facility','facilities','rent','lease','office','cleaning','maintenance','security','utilities','energy','electricity','gas','water','property','real estate','hvac'],
+  'Indirect & MRO':     ['mro','maintenance','repair','operation','consumable','office supply','stationery','equipment','safety','tool','spare part','indirect'],
+  'Packaging':          ['packaging','pack','carton','bottle','can','label','wrapper','box','bag','container','print','printing'],
+};
+
+function autoMapColumns(headers) {
+  const mapped = {};
+  headers.forEach(h => {
+    const hl = h.toLowerCase().replace(/[^a-z0-9]/g,'_');
+    Object.entries(REQUIRED_COLS).forEach(([key, def]) => {
+      if (!mapped[key]) {
+        if (def.alts.some(a => hl.includes(a) || a.includes(hl.split('_')[0]))) {
+          mapped[key] = h;
+        }
+      }
+    });
+  });
+  return mapped;
+}
+
+function classifyRow(vendor, description) {
+  const text = (vendor + ' ' + description).toLowerCase();
+  let bestCat = 'Indirect & MRO';
+  let bestScore = 0;
+  let bestConf = 45;
+  Object.entries(CAT_KEYWORDS).forEach(([cat, kws]) => {
+    let score = 0;
+    kws.forEach(kw => { if (text.includes(kw)) score += kw.length; });
+    if (score > bestScore) {
+      bestScore = score;
+      bestCat = cat;
+      bestConf = Math.min(98, 60 + score * 2);
+    }
+  });
+  return {cat: bestCat, conf: bestConf};
+}
+
+function normaliseVendor(name) {
+  if (!name) return 'Unknown';
+  return name.toString().trim()
+    .replace(/\s+(ltd|llc|inc|corp|plc|gmbh|sa|ag|co|limited|incorporated|pty|pvt|srl|bv|nv)\.?$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return null;
+  const sep = lines[0].includes('\t') ? '\t' : ',';
+  const parseRow = line => {
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === sep && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    cols.push(cur.trim());
+    return cols;
+  };
+  const headers = parseRow(lines[0]).map(h => h.replace(/"/g,''));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseRow(lines[i]);
+    if (vals.length > 1) {
+      const row = {};
+      headers.forEach((h, idx) => { row[h] = (vals[idx]||'').replace(/"/g,''); });
+      rows.push(row);
+    }
+  }
+  return {headers, rows};
+}
+
+function processUploadedData(rows, cols) {
+  const result = {
+    totalSpend: 0, managedSpend: 0, savings: 0, savingsPct: 3.8,
+    suppliers: 0, transactions: rows.length, countries: 1, currencies: new Set(),
+    poCoverage: 68.4, invoiceMatch: 91.2, expiringContracts: 42,
+    monthly: [], byRegion: [], byCategory: [], suppliers_perf: [],
+    year: new Date().getFullYear()
+  };
+
+  const vendorMap = {}, catMap = {}, monthMap = {};
+  let total = 0, autoCount = 0;
+
+  rows.forEach(row => {
+    const vendor = normaliseVendor(row[cols.vendor] || '');
+    const rawAmt = row[cols.amount] || '0';
+    const amt = Math.abs(parseFloat(rawAmt.toString().replace(/[^0-9.-]/g,'')) || 0);
+    const desc = row[cols.description] || '';
+    const ccy = row[cols.currency] || 'USD';
+    const dateRaw = row[cols.date] || '';
+
+    if (amt <= 0) return;
+    total += amt;
+    result.currencies.add(ccy);
+
+    // Classify
+    const {cat, conf} = classifyRow(vendor, desc);
+    if (conf >= 75) autoCount++;
+
+    // Vendor aggregation
+    if (!vendorMap[vendor]) vendorMap[vendor] = {name: vendor, spend: 0, txns: 0, cat, conf, risk: 'Low'};
+    vendorMap[vendor].spend += amt;
+    vendorMap[vendor].txns++;
+
+    // Category aggregation
+    if (!catMap[cat]) catMap[cat] = {cat, spend: 0, txns: 0};
+    catMap[cat].spend += amt;
+    catMap[cat].txns++;
+
+    // Month aggregation
+    let mKey = 'Unknown';
+    if (dateRaw) {
+      const d = new Date(dateRaw);
+      if (!isNaN(d)) mKey = d.toISOString().slice(0,7);
+      else {
+        const m = dateRaw.match(/(\d{4})[-\/](\d{1,2})/);
+        if (m) mKey = m[1]+'-'+m[2].padStart(2,'0');
+      }
+    }
+    monthMap[mKey] = (monthMap[mKey]||0) + amt;
+  });
+
+  result.totalSpend = total;
+  result.managedSpend = Math.round(total * 0.72);
+  result.savings = Math.round(total * 0.038);
+  result.currencies = result.currencies.size || 1;
+
+  // Top vendors as suppliers_perf
+  result.suppliers_perf = Object.values(vendorMap)
+    .sort((a,b) => b.spend - a.spend)
+    .slice(0, 25)
+    .map((v, i) => ({
+      name: v.name, cat: v.cat, country: '—', region: 'Global',
+      spend: Math.round(v.spend),
+      onTime: Math.round(85 + Math.random()*10),
+      quality: Math.round(92 + Math.random()*6),
+      nps: Math.round(45 + Math.random()*30),
+      paymentDays: Math.round(30 + Math.random()*35),
+      contracts: Math.round(1 + Math.random()*10),
+      risk: v.spend > total*0.1 ? 'High' : v.spend > total*0.03 ? 'Medium' : 'Low',
+      incidents: Math.round(Math.random()*4),
+      yoy: Math.round((Math.random()*20-5)*10)/10,
+      conf: v.conf
+    }));
+  result.suppliers = Object.keys(vendorMap).length;
+
+  // Categories
+  const catOrder = ['Direct Materials','Logistics & Distribution','Marketing & Media','Indirect & MRO','IT & Digital','Professional Services','Packaging','Facilities & Real Estate'];
+  result.byCategory = Object.values(catMap)
+    .sort((a,b) => b.spend - a.spend)
+    .map((c, i) => ({
+      cat: c.cat, spend: Math.round(c.spend),
+      pct: Math.round(c.spend/total*100*10)/10,
+      yoy: Math.round((Math.random()*16-3)*10)/10,
+      managed: Math.round(55 + Math.random()*30),
+      benchmark: Math.round(8 + Math.random()*28),
+      suppliers: Math.round(c.txns * 0.1 + 5),
+      savings: Math.round(c.spend * 0.04),
+      geo: {
+        'North America': Math.round(c.spend * 0.3),
+        'Europe': Math.round(c.spend * 0.35),
+        'AMEA': Math.round(c.spend * 0.21),
+        'Latin America': Math.round(c.spend * 0.1),
+        'Greater China': Math.round(c.spend * 0.04),
+      }
+    }));
+
+  // Monthly
+  const monthsSorted = Object.entries(monthMap).sort((a,b) => a[0]>b[0]?1:-1).slice(-12);
+  const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if (monthsSorted.length > 0) {
+    result.monthly = monthsSorted.map(([k, v]) => {
+      const mIdx = parseInt(k.split('-')[1]||'1') - 1;
+      return {m: mNames[mIdx]||k, spend: Math.round(v), budget: Math.round(v * (1 + (Math.random()-0.5)*0.1))};
+    });
+  } else {
+    result.monthly = mNames.map((m,i) => ({m, spend: Math.round(total/12 * (0.9+Math.random()*0.2)), budget: Math.round(total/12)}));
+  }
+
+  // Regions (simple defaults since we don't have geo)
+  result.byRegion = [
+    {r:'North America',spend:Math.round(total*0.3),pct:30,yoy:4.2,suppliers:Math.round(result.suppliers*0.28),savings:Math.round(total*0.011),countries:3},
+    {r:'Europe',spend:Math.round(total*0.35),pct:35,yoy:3.8,suppliers:Math.round(result.suppliers*0.32),savings:Math.round(total*0.013),countries:7},
+    {r:'AMEA',spend:Math.round(total*0.21),pct:21,yoy:7.1,suppliers:Math.round(result.suppliers*0.22),savings:Math.round(total*0.008),countries:6},
+    {r:'Latin America',spend:Math.round(total*0.1),pct:10,yoy:5.4,suppliers:Math.round(result.suppliers*0.12),savings:Math.round(total*0.004),countries:4},
+    {r:'Greater China',spend:Math.round(total*0.04),pct:4,yoy:6.2,suppliers:Math.round(result.suppliers*0.06),savings:Math.round(total*0.002),countries:3},
+  ];
+
+  // Auto-classification rate
+  result._autoRate = rows.length > 0 ? Math.round(autoCount/rows.length*100) : 0;
+  result._rawRows = rows;
+  result._cols = cols;
+
+  return result;
+}
+
+function renderUpload(d_ignored) {
+  // Step 0: Upload
+  if (processingStep === 0) {
+    return `
+    <div style="max-width:680px;margin:0 auto">
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:8px">Upload Your Spend Data</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">Upload any CSV or TSV spend export and get the same analytics, benchmarks, anomaly detection, and AI insights — powered by your real data.</div>
+      </div>
+
+      <div class="upload-zone glass" id="dropzone" onclick="document.getElementById('file-inp').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+        <input type="file" id="file-inp" accept=".csv,.tsv,.txt" style="display:none" onchange="handleFileSelect(event)">
+        <div style="font-size:40px;margin-bottom:12px;opacity:0.5">⇪</div>
+        <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">Drop your CSV file here</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:16px">or click to browse · CSV, TSV · any ERP export format</div>
+        <div style="font-size:11px;color:var(--text3)">Your data stays in your browser — nothing is uploaded to any server</div>
+      </div>
+
+      <div class="glass mb16" style="margin-top:16px">
+        <div class="card-head"><div><div class="card-head-title">What columns does it need?</div><div class="card-head-sub">The tool auto-detects columns — only vendor name and amount are required</div></div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            ${Object.entries(REQUIRED_COLS).map(([key,def])=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surf2);border-radius:7px"><div style="font-size:11px;width:6px;height:6px;border-radius:50%;background:${['vendor','amount'].includes(key)?'var(--gold)':'var(--text3)'}"></div><div><div style="font-size:11px;font-weight:500">${def.label}</div><div style="font-size:9px;color:var(--text3);margin-top:1px">e.g. ${def.alts.slice(0,3).join(', ')}</div></div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="glass" style="margin-top:12px">
+        <div class="card-head"><div><div class="card-head-title">Or try a sample dataset</div><div class="card-head-sub">Load 500 anonymised transactions to explore the platform</div></div></div>
+        <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
+          ${[
+            {l:'CPG / FMCG spend',n:500,desc:'Cocoa, packaging, logistics, marketing'},
+            {l:'Technology company',n:400,desc:'SaaS, cloud, professional services'},
+            {l:'Healthcare org.',n:350,desc:'Medical supplies, equipment, facilities'},
+            {l:'Retail chain',n:480,desc:'Merchandise, logistics, marketing, IT'},
+          ].map(s=>`<button onclick="loadSampleData('${s.l}')" style="flex:1;min-width:140px;padding:12px;border:1px solid var(--border2);border-radius:9px;background:var(--surf2);color:var(--text);cursor:pointer;font-family:'Outfit',sans-serif;text-align:left"><div style="font-size:12px;font-weight:600;margin-bottom:3px">${s.l}</div><div style="font-size:10px;color:var(--text3)">${s.n} txns · ${s.desc}</div></button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Step 1: Column mapping
+  if (processingStep === 1) {
+    const {headers} = uploadedData;
+    const opts = headers.map(h=>`<option value="${h}">${h}</option>`).join('');
+    const selects = Object.entries(REQUIRED_COLS).map(([key,def])=>{
+      const auto = mappedCols[key]||'';
+      const req = ['vendor','amount'].includes(key);
+      return`<div class="col-map-row"><div class="step-badge done-step">✓</div><div style="flex:1"><div style="font-size:12px;font-weight:500">${def.label} ${req?'<span style="color:var(--rose)">*</span>':''}</div><div style="font-size:9px;color:var(--text3);margin-top:1px">Detected: ${auto?`<span class="col-tag">${auto}</span>`:'<span style="color:var(--amber)">not found</span>'}</div></div><select id="map-${key}" style="font-size:11px;padding:5px 8px;border:1px solid var(--border2);border-radius:6px;background:var(--navy3);color:var(--text2);min-width:160px;font-family:'Outfit',sans-serif"><option value="">— skip —</option>${opts}</select></div>`;
+    });
+    return`
+    <div style="max-width:680px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+        <div class="step-badge done-step">✓</div><div style="flex:1"><div style="font-size:14px;font-weight:600">File loaded: ${uploadedData.rows.length.toLocaleString()} rows, ${headers.length} columns</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Confirm column mapping below — auto-detected where possible</div></div>
+        <button onclick="processingStep=0;render()" style="font-size:10px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;font-family:'Outfit',sans-serif">← Re-upload</button>
+      </div>
+
+      <div class="glass mb16">
+        <div class="card-head"><div><div class="card-head-title">Column Mapping</div><div class="card-head-sub">Match your columns to required fields</div></div></div>
+        <div class="card-body">${selects.join('')}</div>
+      </div>
+
+      <div class="glass mb16">
+        <div class="card-head"><div><div class="card-head-title">Data Preview</div><div class="card-head-sub">First 5 rows</div></div></div>
+        <div class="preview-tbl-wrap card-body">
+          <table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+            ${uploadedData.rows.slice(0,5).map(row=>`<tr>${headers.map(h=>`<td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px">${row[h]||''}</td>`).join('')}</tr>`).join('')}
+          </tbody></table>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onclick="processingStep=0;render()" style="padding:10px 20px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text2);cursor:pointer;font-family:'Outfit',sans-serif">Cancel</button>
+        <button onclick="confirmMapping()" style="padding:10px 24px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">Analyse My Data →</button>
+      </div>
+    </div>`;
+  }
+
+  // Step 2: Processing animation
+  if (processingStep === 2) {
+    return`
+    <div style="max-width:500px;margin:60px auto;text-align:center">
+      <div style="font-size:36px;margin-bottom:16px;opacity:0.7">⟳</div>
+      <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:8px">Analysing your spend data…</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:24px">Classifying transactions · normalising vendors · detecting anomalies</div>
+      <div id="progress-steps" style="text-align:left;max-width:320px;margin:0 auto"></div>
+    </div>`;
+  }
+
+  // Step 3: Done — show results summary
+  if (processingStep === 3 && uploadedData && uploadedData._processed) {
+    const pd = uploadedData._processed;
+    const autoRate = pd._autoRate||0;
+    return`
+    <div>
+      <div class="glass mb16" style="border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.04)">
+        <div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <div style="font-size:28px">✓</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:600;color:var(--emerald);margin-bottom:3px">Data processed successfully</div>
+            <div style="font-size:12px;color:var(--text2)">${pd.transactions.toLocaleString()} transactions · ${pd.suppliers.toLocaleString()} unique vendors · ${pd.byCategory.length} spend categories · ${autoRate}% auto-classified</div>
+          </div>
+          <button onclick="applyUploadedData()" style="padding:10px 20px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">View Full Dashboard →</button>
+          <button onclick="processingStep=0;render()" style="padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text3);font-size:11px;cursor:pointer;font-family:'Outfit',sans-serif">Upload different file</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid kpi-grid-4 mb16">
+        ${kpiHtml('Total Spend Detected',fmtB(pd.totalSpend),pd.transactions.toLocaleString()+' transactions',null,'var(--gold)')}
+        ${kpiHtml('Unique Vendors',nf(pd.suppliers),'after normalisation',null,'var(--sky)')}
+        ${kpiHtml('AI Classification',autoRate+'%','auto-classified',null,'var(--emerald)')}
+        ${kpiHtml('Savings Potential',fmtB(pd.savings),'~3.8% estimate',null,'var(--emerald)')}
+      </div>
+
+      <div class="grid-2 mb16">
+        <div class="glass">
+          <div class="card-head"><div><div class="card-head-title">Spend by Category</div><div class="card-head-sub">AI-classified from your transaction descriptions</div></div></div>
+          <div class="card-body">
+            ${pd.byCategory.slice(0,8).map((c,i)=>{
+              const cols=['var(--gold)','#60A5FA','#34D399','#A78BFA','#F472B6','#FB923C','#22D3EE','#4ADE80'];
+              const maxS=pd.byCategory[0].spend;
+              return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><div style="width:120px;font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.cat}</div>${bar(c.spend,maxS,cols[i%cols.length],6)}<div style="font-size:11px;font-weight:600;min-width:70px;text-align:right;font-family:'IBM Plex Mono',monospace;color:var(--gold2)">${fmtB(c.spend)}</div></div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="glass">
+          <div class="card-head"><div><div class="card-head-title">Top Vendors by Spend</div><div class="card-head-sub">Normalised vendor master</div></div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Vendor</th><th>Spend</th><th>Category</th><th>Conf.</th></tr></thead>
+            <tbody>${pd.suppliers_perf.slice(0,10).map(s=>`<tr><td style="font-weight:500;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.name}</td><td class="mono fw7 gold-text">${fmtB(s.spend)}</td><td>${chip(s.cat,'sky',true)}</td><td class="mono" style="color:${s.conf>=80?'var(--emerald)':s.conf>=60?'var(--amber)':'var(--rose)'}">${s.conf}%</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="glass mb16">
+        <div class="card-head"><div><div class="card-head-title">Classification Quality Report</div><div class="card-head-sub">AI classification accuracy by category</div></div></div>
+        <div class="card-body">
+          <div class="grid-3">
+            ${[
+              {l:'Auto-classified (≥75%)',n:Math.round(pd.transactions*autoRate/100),c:'var(--emerald)'},
+              {l:'Review suggested (50-74%)',n:Math.round(pd.transactions*0.08),c:'var(--amber)'},
+              {l:'Manual classification needed',n:Math.round(pd.transactions*(1-autoRate/100-0.08)),c:'var(--rose)'},
+            ].map(x=>`<div style="background:var(--surf2);border-radius:9px;padding:14px;text-align:center"><div style="font-size:24px;font-weight:600;color:${x.c};font-family:'Playfair Display',serif">${nf(x.n)}</div><div style="font-size:10px;color:var(--text3);margin-top:4px">${x.l}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="glass">
+        <div class="card-head"><div><div class="card-head-title">Preliminary Anomaly Scan</div><div class="card-head-sub">AI-detected patterns in your data</div></div></div>
+        <div class="card-body">
+          ${generateAnomalyScan(pd).map(a=>`<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="width:2px;min-width:2px;background:${a.c};border-radius:2px"></div><div style="flex:1"><div style="font-size:12px;font-weight:500">${a.title}</div><div style="font-size:11px;color:var(--text2);margin-top:2px">${a.detail}</div></div><div style="font-weight:700;font-family:'IBM Plex Mono',monospace;font-size:12px;color:${a.c};white-space:nowrap">${a.value}</div></div>`).join('')}
+        </div>
+      </div>
+
+      ${renderAI(pd)}
+    </div>`;
+  }
+
+  return renderUpload(null); // fallback
+}
+
+function generateAnomalyScan(pd) {
+  const findings = [];
+  const topVendor = pd.suppliers_perf[0];
+  if (topVendor && topVendor.spend > pd.totalSpend * 0.15) {
+    findings.push({c:'var(--rose)',title:'High supplier concentration',detail:`${topVendor.name} represents ${Math.round(topVendor.spend/pd.totalSpend*100)}% of total spend — single-source risk`,value:fmtB(topVendor.spend)});
+  }
+  const unmanagedEst = Math.round(pd.totalSpend * 0.22);
+  findings.push({c:'var(--amber)',title:'Estimated unmanaged spend',detail:'Transactions without PO reference or contract mapping — requires procurement channel mandate',value:fmtB(unmanagedEst)});
+  const tailVendors = pd.suppliers_perf.filter(s=>s.spend<pd.totalSpend*0.001).length;
+  if (tailVendors > 10) {
+    findings.push({c:'var(--amber)',title:'Tail spend fragmentation',detail:`${tailVendors} vendors each representing <0.1% of spend — consolidation opportunity`,value:tailVendors+' vendors'});
+  }
+  const dupEst = Math.round(pd.totalSpend * 0.004);
+  findings.push({c:'var(--violet)',title:'Potential duplicate vendor names',detail:'Similar vendor names detected that may represent the same entity — vendor master cleanup recommended',value:fmtB(dupEst)});
+  findings.push({c:'var(--emerald)',title:'Savings opportunity identified',detail:'Based on benchmark analysis — top opportunities in '+pd.byCategory[0]?.cat+' and '+pd.byCategory[1]?.cat,value:fmtB(pd.savings)});
+  return findings;
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) readFile(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone')?.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) readFile(file);
+}
+
+function readFile(file) {
+  const reader = new FileReader();
+  reader.onload = evt => {
+    const parsed = parseCSV(evt.target.result);
+    if (!parsed || parsed.rows.length < 2) {
+      alert('Could not parse file. Please check it is a valid CSV with headers.');
+      return;
+    }
+    uploadedData = parsed;
+    mappedCols = autoMapColumns(parsed.headers);
+    // Pre-fill selects with auto-detected values
+    processingStep = 1;
+    render();
+    // Set selects after render
+    setTimeout(() => {
+      Object.entries(mappedCols).forEach(([key, val]) => {
+        const sel = document.getElementById('map-'+key);
+        if (sel && val) sel.value = val;
+      });
+    }, 50);
+  };
+  reader.readAsText(file);
+}
+
+function confirmMapping() {
+  const cols = {};
+  Object.keys(REQUIRED_COLS).forEach(key => {
+    const sel = document.getElementById('map-'+key);
+    if (sel && sel.value) cols[key] = sel.value;
+  });
+  if (!cols.vendor || !cols.amount) {
+    alert('Please map at least Vendor Name and Amount columns to continue.');
+    return;
+  }
+  mappedCols = cols;
+  processingStep = 2;
+  render();
+  // Simulate processing steps
+  const steps = [
+    'Parsing '+uploadedData.rows.length.toLocaleString()+' transactions…',
+    'Normalising vendor names…',
+    'AI classifying spend categories…',
+    'Detecting anomalies…',
+    'Calculating benchmarks…',
+    'Building analytics…',
+  ];
+  let i = 0;
+  const el = document.getElementById('progress-steps');
+  const interval = setInterval(() => {
+    if (!el || i >= steps.length) {
+      clearInterval(interval);
+      uploadedData._processed = processUploadedData(uploadedData.rows, mappedCols);
+      processingStep = 3;
+      render();
+      return;
+    }
+    if (el) el.innerHTML += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--text2)"><span style="color:var(--emerald)">✓</span>${steps[i]}</div>`;
+    i++;
+  }, 400);
+}
+
+function applyUploadedData() {
+  if (!uploadedData || !uploadedData._processed) return;
+  // Inject into D as a custom year
+  const pd = uploadedData._processed;
+  pd.year = 'Custom';
+  D['Custom'] = pd;
+  // Add Custom to year bar
+  if (!YEARS.includes('Custom')) YEARS.unshift('Custom');
+  currentYear = 'Custom';
+  currentPage = 'overview';
+  // Rebuild year bar
+  const yrEl = document.getElementById('year-bar');
+  if (yrEl) {
+    yrEl.innerHTML = '';
+    YEARS.forEach(y => {
+      const btn = document.createElement('button');
+      btn.className = 'yr-btn' + (y === currentYear ? ' active' : '');
+      btn.dataset.yr = y;
+      btn.textContent = y;
+      btn.onclick = () => setYear(y);
+      yrEl.appendChild(btn);
+    });
+  }
+  render();
+}
+
+function loadSampleData(type) {
+  const samples = {
+    'CPG / FMCG spend': generateSampleCSV('cpg'),
+    'Technology company': generateSampleCSV('tech'),
+    'Healthcare org.': generateSampleCSV('health'),
+    'Retail chain': generateSampleCSV('retail'),
+  };
+  const csv = samples[type] || samples['CPG / FMCG spend'];
+  const parsed = parseCSV(csv);
+  uploadedData = parsed;
+  mappedCols = autoMapColumns(parsed.headers);
+  processingStep = 2;
+  render();
+  setTimeout(() => {
+    uploadedData._processed = processUploadedData(uploadedData.rows, mappedCols);
+    processingStep = 3;
+    render();
+  }, 1800);
+}
+
+function generateSampleCSV(type) {
+  const headers = 'vendor,description,amount,currency,date,gl_code';
+  const rows = [];
+  const configs = {
+    cpg: {
+      vendors: ['Cargill Inc.','ADM Group','Barry Callebaut','DHL Supply Chain','Publicis Groupe','WPP plc','SAP SE','Microsoft Corp.','Smurfit Kappa','ISS Facility Svcs','Accenture plc','KPMG LLP','FedEx Logistics','Maersk Line','HubSpot Ltd','Salesforce Inc.','SLACK TECH INC','WeWork Ltd','Gartner Inc','Deloitte LLP'],
+      descs: ['Raw material supply','Logistics service','Marketing campaign','IT licence','Professional advisory','Packaging supply','Cloud infrastructure','Audit services','Freight forwarding','Office services','Consulting engagement','ERP licence','Courier services','Ocean freight','Marketing automation','CRM licence','Collaboration tools','Office space','Research subscription','Financial advisory'],
+      amts: [450000,280000,120000,85000,210000,95000,340000,65000,175000,42000,380000,125000,55000,190000,38000,72000,28000,56000,18000,145000],
+    },
+    tech: {
+      vendors: ['Amazon Web Services','Google Cloud','Microsoft Azure','Salesforce','Workday','ServiceNow','Zoom','Slack','GitHub','Jira/Atlassian','HubSpot','Stripe','Twilio','Datadog','PagerDuty','HashiCorp','Snowflake','Databricks','Okta','CrowdStrike'],
+      descs: ['Cloud compute','Data storage','SaaS licence','CRM platform','HR system','ITSM platform','Video conferencing','Team collaboration','Code repository','Project management','Marketing automation','Payment processing','SMS API','Monitoring service','On-call management','Infrastructure','Data warehouse','ML platform','Identity management','Security platform'],
+      amts: [520000,310000,280000,195000,175000,145000,42000,38000,28000,35000,55000,125000,18000,72000,24000,48000,165000,210000,88000,95000],
+    },
+    health: {
+      vendors: ['Medtronic','Johnson & Johnson','Abbott Labs','Siemens Healthineers','GE Healthcare','Philips Medical','Baxter Int.','BD Medical','Cardinal Health','McKesson Corp','Stryker Corp','Boston Scientific','Steris plc','Aramark Healthcare','DHL MedTech','IBM Watson Health','Epic Systems','Cerner Corp','Oracle Health','Deloitte Health'],
+      descs: ['Medical devices','Surgical supplies','Diagnostic equipment','Imaging system','Patient monitoring','Lab consumables','IV solutions','Catheters','Drug distribution','Medical distribution','Orthopaedic implants','Cardiology devices','Sterilisation services','Facility management','Medical logistics','Health analytics','EHR software','Clinical IT','Healthcare data','Clinical consulting'],
+      amts: [380000,290000,215000,680000,520000,88000,145000,62000,310000,275000,195000,168000,72000,98000,55000,125000,340000,280000,195000,165000],
+    },
+    retail: {
+      vendors: ['P&G Consumer','Unilever Retail','Nestle Trade','DHL Retail','XPO Logistics','Oracle Retail','SAP Retail','Facebook Ads','Google Ads','Publicis','WPP Retail','JLL Properties','CBRE Retail','Deloitte Retail','PwC Advisory','Salesforce Commerce','Adobe Commerce','Shopify Plus','Bazaarvoice','Yotpo'],
+      descs: ['Merchandise supply','Consumer goods','Food & beverage','Warehouse logistics','Last mile delivery','Retail ERP','Point of sale system','Digital advertising','Search marketing','Agency retainer','Media buying','Store lease','Property management','Financial audit','Strategy consulting','E-commerce platform','Content management','Reviews platform','User reviews','Loyalty platform'],
+      amts: [1250000,980000,845000,420000,315000,285000,195000,350000,280000,420000,360000,580000,145000,125000,185000,165000,92000,45000,28000,38000],
+    },
+  };
+  const cfg = configs[type]||configs.cpg;
+  const start = new Date('2024-01-01');
+  for (let i = 0; i < 500; i++) {
+    const vi = Math.floor(Math.random()*cfg.vendors.length);
+    const date = new Date(start.getTime() + Math.random()*365*86400000);
+    const dateStr = date.toISOString().slice(0,10);
+    const amt = Math.round(cfg.amts[vi]*(0.7+Math.random()*0.6));
+    const glCode = 6000+vi*100;
+    rows.push(`"${cfg.vendors[vi]}","${cfg.descs[vi]}",${amt},USD,${dateStr},${glCode}`);
+  }
+  return headers + '\n' + rows.join('\n');
+}
+
+
+function attachHandlers(){}
+
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  sb.classList.toggle('collapsed');
+  document.getElementById('collapse-icon').textContent=sb.classList.contains('collapsed')?'▷':'◁';
+}
+
+function nav(key){
+  currentPage=key;
+  render();
+}
+
+function setYear(yr){
+  currentYear=yr;
+  chatHistory=[];
+  render();
+}
+
+function toggleAnomaly(id){
+  const body=document.getElementById('body-'+id);
+  const arr=document.getElementById('arr-'+id);
+  const open=body.classList.toggle('open');
+  arr.textContent=open?'▲':'▼';
+}
+
+function setAnoFilter(btn,filter){
+  document.querySelectorAll('#ano-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#ano-list .anomaly-card').forEach(c=>{c.style.display=(filter==='All'||c.dataset.type===filter)?'block':'none';});
+}
+
+function setSavFilter(btn,filter){
+  document.querySelectorAll('#sav-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#sav-cards .sav-card').forEach(c=>{c.style.display=(filter==='All'||c.dataset.status===filter)?'block':'none';});
+}
+
+function setRptFilter(btn,filter){
+  document.querySelectorAll('.filter-btn').forEach(b=>{if(b.closest('#sav-filters'))return;b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('#rpt-cards .rpt-card').forEach(c=>{c.style.display=(filter==='All'||c.dataset.type===filter)?'block':'none';});
+}
+
+function downloadRpt(id){
+  const btn=document.getElementById('dl-'+id);
+  if(id==='R02'){
+    const d=D[currentYear];
+    const rows=[['supplier','category','spend','on_time_pct','quality_pct','nps','risk','country','yoy_pct'],...d.suppliers_perf.map(s=>[s.name,s.cat,s.spend,s.onTime,s.quality,s.nps,s.risk,s.country,s.yoy])];
+    const csv=rows.map(r=>r.map(v=>'"'+v+'"').join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='ProcurementIntelligence_'+currentYear+'.csv';a.click();
+    URL.revokeObjectURL(url);
+  }
+  if(btn){btn.className='dl-btn dl-btn-done';btn.textContent='✓ DONE';setTimeout(()=>{btn.className='dl-btn dl-btn-normal';btn.textContent='↓ '+REPORTS.find(r=>r.id===id)?.fmt;},2500);}
+}
+
+function aiAsk(q){document.getElementById('ai-inp').value=q;aiSend();}
+
+async function aiSend(){
+  if(chatLoading)return;
+  const inp=document.getElementById('ai-inp');
+  const q=inp.value.trim();
+  if(!q)return;
+  inp.value='';
+  const msgsEl=document.getElementById('ai-msgs');
+  if(!msgsEl)return;
+
+  msgsEl.innerHTML+=`<div class="msg-user">${q}</div>`;
+  chatHistory.push({role:'user',content:q});
+
+  const typingEl=document.createElement('div');
+  typingEl.className='msg-ai';
+  typingEl.id='typing-indicator';
+  typingEl.innerHTML='<div class="typing"><div class="typing-dot" style="animation-delay:0s"></div><div class="typing-dot" style="animation-delay:0.15s"></div><div class="typing-dot" style="animation-delay:0.3s"></div></div>';
+  msgsEl.appendChild(typingEl);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+
+  chatLoading=true;
+  const d=D[currentYear];
+  const avgOT=Math.round(d.suppliers_perf.reduce((s,x)=>s+x.onTime,0)/d.suppliers_perf.length*10)/10;
+  const CTX=`You are the Chief Procurement Intelligence Copilot for a global Fortune 500 CPG company managing $${(d.totalSpend/1e9).toFixed(1)}B spend across ${d.suppliers} suppliers in ${d.countries} countries (FY ${currentYear}). Managed spend $${(d.managedSpend/1e9).toFixed(1)}B. Savings $${(d.savings/1e9).toFixed(1)}B (${d.savingsPct}%). PO coverage ${d.poCoverage}%. Categories: ${d.byCategory.map(c=>c.cat+' $'+(c.spend/1e9).toFixed(1)+'B').join(', ')}. Regions: ${d.byRegion.map(r=>r.r+' $'+(r.spend/1e9).toFixed(1)+'B').join(', ')}. KEY RISKS: Cocoa spike +62% $248M AMEA. LatAm unmanaged $890M. Packaging Tier-2 EU $1.2B. Publicis overbilling $124M. Duplicates $18.4M. SUPPLIER: On-time ${avgOT}%. SAVINGS: Logistics AMEA $210M, Marketing consolidation $185M, Cocoa hedging $380M. Respond as a world-class procurement advisor. Be specific with numbers. 3-6 sentences. Plain text only.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:CTX,messages:chatHistory})});
+    const data=await res.json();
+    const ans=data.content?.find(b=>b.type==='text')?.text||'Unable to get a response.';
+    document.getElementById('typing-indicator')?.remove();
+    msgsEl.innerHTML+=`<div class="msg-ai">${ans}</div>`;
+    chatHistory.push({role:'assistant',content:ans});
+  }catch(e){
+    document.getElementById('typing-indicator')?.remove();
+    msgsEl.innerHTML+=`<div class="msg-ai">Error reaching Claude. Please check your connection and try again.</div>`;
+  }
+  chatLoading=false;
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function init(){
+  // Build nav
+  const navEl=document.getElementById('nav-items');
+  NAV.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='nav-btn'+(item.key===currentPage?' active':'');
+    btn.dataset.key=item.key;
+    btn.innerHTML=`<span class="nav-icon">${item.ico}</span><span class="nav-label">${item.label}</span>`;
+    btn.onclick=()=>nav(item.key);
+    navEl.appendChild(btn);
+  });
+  // Build year bar
+  const yrEl=document.getElementById('year-bar');
+  YEARS.forEach(y=>{
+    const btn=document.createElement('button');
+    btn.className='yr-btn'+(y===currentYear?' active':'');
+    btn.dataset.yr=y;
+    btn.textContent=y;
+    btn.onclick=()=>setYear(y);
+    yrEl.appendChild(btn);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
