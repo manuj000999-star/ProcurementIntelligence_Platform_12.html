@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Procurement Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#08111E;--navy2:#0D1A2E;--navy3:#112240;--navy4:#162B50;
+  --gold:#C9A84C;--gold2:#E8C97A;--gold-pale:rgba(201,168,76,0.12);--gold-pale2:rgba(201,168,76,0.06);
+  --emerald:#10B981;--em-pale:rgba(16,185,129,0.12);
+  --rose:#F43F5E;--rose-pale:rgba(244,63,94,0.12);
+  --amber:#F59E0B;--amb-pale:rgba(245,158,11,0.12);
+  --sky:#38BDF8;--sky-pale:rgba(56,189,248,0.1);
+  --violet:#A78BFA;--vio-pale:rgba(167,139,250,0.12);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+  --surf:rgba(255,255,255,0.03);--surf2:rgba(255,255,255,0.06);
+}
+body{background:var(--navy);color:var(--text);font-family:'Outfit',sans-serif;font-size:13px}
+input,button,select{font-family:'Outfit',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.app{display:flex;min-height:100vh}
+/* Sidebar */
+#sidebar{width:220px;background:linear-gradient(180deg,var(--navy2),var(--navy3));flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;border-right:1px solid var(--border)}
+#sidebar.collapsed{width:52px}
+.brand{padding:18px 14px;border-bottom:1px solid var(--border)}
+.brand-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);line-height:1.3}
+.brand-title span{color:var(--gold)}
+.brand-sub{font-size:8px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px}
+.brand-icon{width:24px;height:24px;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.5);border-radius:5px;display:none;align-items:center;justify-content:center;font-size:11px;color:var(--gold2)}
+#sidebar.collapsed .brand-title,#sidebar.collapsed .brand-sub{display:none}
+#sidebar.collapsed .brand-icon{display:flex}
+.nav-items{padding:6px;flex:1;overflow-y:auto}
+.nav-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;border:none;cursor:pointer;background:transparent;color:var(--text3);margin-bottom:2px;text-align:left;transition:all 0.15s}
+.nav-btn:hover{background:var(--surf2);color:var(--text2)}
+.nav-btn.active{background:var(--gold-pale);color:var(--gold2);border-left-color:var(--gold);font-weight:600}
+.nav-icon{font-size:13px;flex-shrink:0;width:18px;text-align:center}
+.nav-label{overflow:hidden}
+#sidebar.collapsed .nav-label{display:none}
+.sidebar-footer{padding:8px 6px;border-top:1px solid var(--border)}
+.collapse-btn{width:100%;display:flex;align-items:center;gap:7px;padding:6px 9px;border:none;background:transparent;color:var(--text3);cursor:pointer;border-radius:5px;font-size:10px;font-family:'Outfit',sans-serif;transition:all 0.15s}
+/* Main */
+#main{flex:1;overflow:auto;display:flex;flex-direction:column;min-width:0}
+#topbar{background:var(--navy2);border-bottom:1px solid var(--border);padding:11px 22px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+#topbar-title{font-size:14px;font-weight:600;color:var(--text)}
+#topbar-sub{font-size:9px;color:var(--text3);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.year-bar{display:flex;gap:1px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:7px;padding:2px}
+.yr-btn{padding:4px 10px;font-size:10px;font-weight:600;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--text3);cursor:pointer;transition:all 0.15s;font-family:'Outfit',sans-serif}
+.yr-btn.active{background:var(--gold-pale);color:var(--gold2);border-color:rgba(201,168,76,0.4)}
+.live-badge{display:flex;align-items:center;gap:5px;padding:4px 10px;background:var(--em-pale);border-radius:6px;border:1px solid rgba(16,185,129,0.3)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald)}
+.live-text{font-size:9px;font-weight:600;color:var(--emerald)}
+#content{padding:20px 22px;flex:1;animation:fadeUp 0.3s ease}
+#footer{padding:10px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;background:var(--navy2);font-size:8px;color:var(--text3);letter-spacing:0.04em}
+/* Cards */
+.glass{background:var(--surf);border:1px solid var(--border);border-radius:12px}
+.glass.gold{background:var(--gold-pale2);border-color:rgba(201,168,76,0.4)}
+.card-head{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.card-head-title{font-size:12px;font-weight:600;color:var(--text)}
+.card-head-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.card-body{padding:14px 17px}
+/* KPI */
+.kpi-grid{display:grid;gap:12px;margin-bottom:16px}
+.kpi-grid-4{grid-template-columns:repeat(4,1fr)}
+.kpi-grid-5{grid-template-columns:repeat(5,1fr)}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi-accent{position:absolute;top:0;left:0;width:2px;height:100%;border-radius:2px 0 0 2px}
+.kpi-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:8px}
+.kpi-value{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text);line-height:1;margin-bottom:5px}
+.kpi-sub{font-size:10px;color:var(--text3)}
+.kpi-delta{font-size:10px;font-weight:700}
+.delta-pos{color:var(--emerald)}
+.delta-neg{color:var(--rose)}
+/* Chips/badges */
+.chip{display:inline-block;font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap;letter-spacing:0.03em}
+.chip-gold{background:var(--gold-pale);color:var(--gold2);border:1px solid rgba(201,168,76,0.3)}
+.chip-emerald{background:var(--em-pale);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)}
+.chip-rose{background:var(--rose-pale);color:var(--rose);border:1px solid rgba(244,63,94,0.3)}
+.chip-amber{background:var(--amb-pale);color:var(--amber);border:1px solid rgba(245,158,11,0.3)}
+.chip-sky{background:var(--sky-pale);color:var(--sky);border:1px solid rgba(56,189,248,0.3)}
+.chip-violet{background:var(--vio-pale);color:var(--violet);border:1px solid rgba(167,139,250,0.3)}
+.chip-gray{background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid rgba(255,255,255,0.1)}
+.chip-xs{font-size:9px;padding:1px 7px}
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{padding:9px 10px;text-align:left;font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;white-space:nowrap;background:var(--surf);border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+.mono{font-family:'IBM Plex Mono',monospace}
+.fw7{font-weight:700}
+.gold-text{color:var(--gold2)}
+.em-text{color:var(--emerald)}
+.rose-text{color:var(--rose)}
+/* Bar */
+.bar-wrap{flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width 0.4s}
+.bar-row{display:flex;align-items:center;gap:8px}
+/* Grid helpers */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.mb12{margin-bottom:12px}
+.mb16{margin-bottom:16px}
+/* Hero */
+.hero{border-radius:14px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden;border:1px solid rgba(201,168,76,0.25)}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--navy3),var(--navy4));z-index:0}
+.hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(201,168,76,0.08),transparent 60%);z-index:0}
+.hero-content{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.hero-eyebrow{font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.14em;margin-bottom:8px}
+.hero-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--text);line-height:1.3;margin-bottom:10px}
+.hero-stats{display:flex;gap:20px}
+.hero-stat-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em}
+.hero-stat-val{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--text);margin-top:2px}
+.hero-right{text-align:right;padding-left:28px}
+.hero-savings-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.hero-savings-val{font-family:'Playfair Display',serif;font-size:38px;font-weight:600;color:var(--emerald);line-height:1}
+/* Month chart */
+.month-chart{display:flex;align-items:flex-end;gap:3px;height:90px;margin-bottom:8px}
+.month-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.month-bars{width:100%;display:flex;gap:1px;align-items:flex-end;height:84px}
+.month-bar-a,.month-bar-b{border-radius:2px 2px 0 0}
+.month-label{font-size:8px;color:var(--text3)}
+.chart-legend{display:flex;gap:14px;justify-content:flex-end}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--text3)}
+.legend-dot{width:9px;height:9px;border-radius:2px}
+/* Heat map */
+.heatmap td{text-align:center;border:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.2s}
+.heatmap th{text-align:center;cursor:pointer}
+.heatmap th:first-child,.heatmap td:first-child{text-align:left;cursor:pointer}
+/* Anomaly cards */
+.anomaly-card{background:var(--surf);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.anomaly-header{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.anomaly-body{border-top:1px solid var(--border);background:rgba(0,0,0,0.2);padding:12px 16px;display:none}
+.anomaly-body.open{display:block;animation:fadeUp 0.2s ease}
+/* AI Panel */
+.ai-panel{background:var(--surf);border:1px solid rgba(201,168,76,0.25);border-radius:12px;padding:16px;margin-top:18px;position:relative;overflow:hidden}
+.ai-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ai-icon{width:30px;height:30px;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gold2)}
+.ai-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.ai-chip{font-size:10px;padding:4px 10px;border:1px solid var(--border2);border-radius:20px;background:transparent;color:var(--text3);cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.15s}
+.ai-chip:hover{background:var(--surf2);color:var(--text2)}
+.ai-input-row{display:flex;gap:7px}
+.ai-input{flex:1;font-size:11px;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;outline:none;background:rgba(255,255,255,0.04);color:var(--text);font-family:'Outfit',sans-serif}
+.ai-send{padding:9px 16px;border:1px solid rgba(201,168,76,0.5);border-radius:7px;background:var(--gold-pale);color:var(--gold2);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:'Outfit',sans-serif}
+.ai-msgs{margin-top:12px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg-user,.msg-ai{padding:8px 12px;border-radius:10px;font-size:11px;line-height:1.6;max-width:90%}
+.msg-user{align-self:flex-end;background:var(--navy4);border:1px solid rgba(201,168,76,0.3);border-radius:10px 10px 3px 10px}
+.msg-ai{align-self:flex-start;background:var(--surf2);border:1px solid var(--border);border-radius:10px 10px 10px 3px}
+.typing{display:flex;gap:4px;padding:2px 0}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:bounce 0.9s infinite}
+/* Inline btn */
+.link-btn{font-size:9px;padding:3px 10px;border:1px solid rgba(201,168,76,0.4);border-radius:6px;background:transparent;color:var(--gold);cursor:pointer;font-weight:600;font-family:'Outfit',sans-serif}
+.filter-btn{font-size:10px;padding:4px 12px;border:1px solid var(--border);border-radius:20px;background:var(--surf);color:var(--text3);cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:all 0.15s}
+.filter-btn.active{background:var(--gold-pale);color:var(--gold2);border-color:rgba(201,168,76,0.5)}
+.filter-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+select.ctrl{font-size:10px;padding:3px 7px;border:1px solid var(--border2);border-radius:5px;background:var(--navy3);color:var(--text2);cursor:pointer;font-family:'Outfit',sans-serif}
+/* 6yr cards */
+.yr-perf-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.yr-perf-card{border-radius:10px;padding:12px 10px;text-align:center;border:1px solid var(--border);background:var(--surf);transition:all 0.2s}
+.yr-perf-card.active{background:var(--gold-pale);border-color:rgba(201,168,76,0.4)}
+/* Savings */
+.sav-bar-chart{display:flex;align-items:flex-end;gap:14px;height:80px}
+.sav-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+/* Report cards */
+.report-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-card{padding:14px 16px;position:relative;overflow:hidden}
+.report-card-icon{position:absolute;top:0;right:0;width:44px;height:44px;background:var(--gold-pale2);border-radius:0 12px 0 44px;display:flex;align-items:flex-start;justify-content:flex-end;padding:7px}
+.dl-btn{font-size:10px;padding:4px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.dl-btn-normal{background:var(--gold-pale);color:var(--gold2);border:1px solid rgba(201,168,76,0.4)}
+.dl-btn-done{background:var(--emerald);color:#fff}
+.upload-zone{border:2px dashed rgba(201,168,76,0.4);border-radius:14px;padding:40px 24px;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(201,168,76,0.03)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);background:rgba(201,168,76,0.07)}
+.upload-zone.done{border-color:var(--emerald);background:rgba(16,185,129,0.06)}
+.col-map-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.col-tag{font-size:10px;padding:2px 8px;border-radius:4px;font-family:'IBM Plex Mono',monospace;background:var(--surf2)}
+.step-badge{width:22px;height:22px;border-radius:50%;background:var(--gold-pale);border:1px solid rgba(201,168,76,0.5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--gold2)}
+.step-badge.done-step{background:var(--em-pale);border-color:rgba(16,185,129,0.5);color:var(--emerald)}
+.preview-tbl-wrap{max-height:220px;overflow-y:auto;overflow-x:auto}
+/* Misc */
+.sec-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px}
+.chip-violet{background:var(--vio-pale);color:var(--violet);border:1px solid rgba(167,139,250,0.3)}
+.chip-emerald{background:var(--em-pale);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)}
+.divider{height:1px;background:var(--border);margin:12px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <div class="brand-title">Procurement<br><span>Intelligence</span></div>
+      <div class="brand-sub">Enterprise Platform</div>
+    </div>
+    <div class="nav-items" id="nav-items"></div>
+    <div class="sidebar-footer">
+      <button class="collapse-btn" onclick="toggleSidebar()">
+        <span id="collapse-icon">◁</span>
+        <span class="nav-label">Collapse</span>
+      </button>
+    </div>
+  </div>
+  <!-- Main -->
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div id="topbar-title">Executive Overview</div>
+        <div id="topbar-sub">Global Procurement Intelligence Platform · FY 2025</div>
+      </div>
+      <div class="topbar-right">
+        <div class="year-bar" id="year-bar"></div>
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          <span class="live-text" id="live-text">LIVE · $64.8B</span>
+        </div>
+      </div>
+    </div>
+    <div id="content"></div>
+    <div id="footer">
+      <span>GLOBAL PROCUREMENT INTELLIGENCE PLATFORM · POWERED BY SCM NEURO AI + CLAUDE</span>
+      <span id="footer-yr">FY 2025 · DEMO · CONFIDENTIAL</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────
+const D={};
+const YEARS=[2025,2024,2023,2022,2021,2020];
+const REGIONS=['North America','Europe','AMEA','Latin America','Greater China'];
+const GEOS={'North America':['United States','Canada','Mexico'],'Europe':['United Kingdom','Germany','France','Netherlands','Spain','Italy','Poland'],'AMEA':['India','Australia','Indonesia','UAE','South Korea','Singapore','Vietnam','Japan'],'Latin America':['Mexico','Brazil','Argentina','Colombia'],'Greater China':['Mainland China','Hong Kong','Taiwan']};
+
+// Seed data per year
+const BASE={2020:{ts:54e9,sav:1674e6,savPct:3.1,sup:24800,po:65.2,im:92.0,exp:274},2021:{ts:55.8e9,sav:1897.2e6,savPct:3.4,sup:25600,po:67.5,im:92.4,exp:306},2022:{ts:58.2e9,sav:2211.6e6,savPct:3.8,sup:26400,po:69.8,im:93.1,exp:338},2023:{ts:60.1e9,sav:2394.4e6,savPct:3.98,sup:27200,po:71.2,im:93.8,exp:362},2024:{ts:62.4e9,sav:2559.6e6,savPct:4.1,sup:28100,po:73.1,im:94.2,exp:388},2025:{ts:64.8e9,sav:2700.4e6,savPct:4.16,sup:29200,po:74.6,im:95.1,exp:412}};
+const CAT_DEF=[
+  {cat:'Direct Materials',pct:50,geo:{NA:33,EU:34,AM:24,LA:9,GC:4}},
+  {cat:'Logistics & Distribution',pct:16,geo:{NA:31,EU:30,AM:25,LA:10,GC:4}},
+  {cat:'Marketing & Media',pct:12,geo:{NA:32,EU:35,AM:24,LA:9,GC:4}},
+  {cat:'Indirect & MRO',pct:10,geo:{NA:29,EU:32,AM:22,LA:11,GC:6}},
+  {cat:'IT & Digital',pct:7,geo:{NA:32,EU:33,AM:23,LA:9,GC:3}},
+  {cat:'Professional Services',pct:3,geo:{NA:30,EU:35,AM:22,LA:9,GC:4}},
+  {cat:'Packaging',pct:1.5,geo:{NA:33,EU:30,AM:20,LA:11,GC:6}},
+  {cat:'Facilities & Real Estate',pct:0.5,geo:{NA:35,EU:38,AM:18,LA:8,GC:1}},
+];
+const REG_PCT={NA:30,EU:35,AM:21,LA:10,GC:4};
+const SUP_LIST=[
+  {name:'ADM Group',cat:'Direct Materials',country:'US',region:'North America'},
+  {name:'Olam International',cat:'Direct Materials',country:'SG',region:'AMEA'},
+  {name:'Barry Callebaut',cat:'Direct Materials',country:'CH',region:'Europe'},
+  {name:'Cargill Inc.',cat:'Direct Materials',country:'US',region:'North America'},
+  {name:'Maersk Line',cat:'Logistics & Distribution',country:'DK',region:'Europe'},
+  {name:'DHL Supply Chain',cat:'Logistics & Distribution',country:'DE',region:'Europe'},
+  {name:'FedEx Logistics',cat:'Logistics & Distribution',country:'US',region:'North America'},
+  {name:'Publicis Groupe',cat:'Marketing & Media',country:'FR',region:'Europe'},
+  {name:'WPP plc',cat:'Marketing & Media',country:'UK',region:'Europe'},
+  {name:'Dentsu Group',cat:'Marketing & Media',country:'JP',region:'AMEA'},
+  {name:'Microsoft Corp.',cat:'IT & Digital',country:'US',region:'North America'},
+  {name:'SAP SE',cat:'IT & Digital',country:'DE',region:'Europe'},
+  {name:'Salesforce Inc.',cat:'IT & Digital',country:'US',region:'North America'},
+  {name:'McKinsey & Co.',cat:'Professional Services',country:'US',region:'North America'},
+  {name:'Accenture plc',cat:'Professional Services',country:'IE',region:'Europe'},
+  {name:'Smurfit Kappa',cat:'Packaging',country:'IE',region:'Europe'},
+  {name:'Sealed Air Corp.',cat:'Packaging',country:'US',region:'North America'},
+  {name:'Grainger W.W.',cat:'Indirect & MRO',country:'US',region:'North America'},
+  {name:'Sodexo',cat:'Facilities & Real Estate',country:'FR',region:'Europe'},
+  {name:'CBRE Group',cat:'Facilities & Real Estate',country:'US',region:'North America'},
+];
+
+function rnd(seed,lo,hi){let s=((seed*1013904223+214013)&0x7FFFFFFF);return lo+((s%1000)/1000)*(hi-lo);}
+
+YEARS.forEach((yr,yi)=>{
+  const b=BASE[yr];
+  const prog=yi;
+  const monthly=[];
+  for(let m=0;m<12;m++){
+    const base=b.ts/12;
+    const r1=rnd(yr*100+m,0.88,1.15);
+    const r2=rnd(yr*100+m+50,0.92,1.08);
+    monthly.push({m:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m],spend:Math.round(base*r1),budget:Math.round(base*r2)});
+  }
+  const byRegion=[];
+  const regKeys=['NA','EU','AM','LA','GC'];
+  const regNames=['North America','Europe','AMEA','Latin America','Greater China'];
+  const regCountries=[3,7,6,4,3];
+  regKeys.forEach((rk,ri)=>{
+    const pct=REG_PCT[rk];
+    const spend=Math.round(b.ts*pct/100);
+    const yoy=yi===0?0:rnd(yr*10+ri,0.5,10);
+    byRegion.push({r:regNames[ri],spend,pct,yoy:Math.round(yoy*10)/10,suppliers:Math.round(b.sup*pct/100),savings:Math.round(spend*rnd(yr*20+ri,0.035,0.055)),countries:regCountries[ri]});
+  });
+  const byCategory=[];
+  const regNameMap={NA:'North America',EU:'Europe',AM:'AMEA',LA:'Latin America',GC:'Greater China'};
+  CAT_DEF.forEach((cd,ci)=>{
+    const spend=Math.round(b.ts*cd.pct/100);
+    const managed=Math.min(94,55+prog*3+Math.round(rnd(yr*30+ci,0,7)));
+    const benchmark=Math.max(3,38-prog*2+Math.round(rnd(yr*40+ci,-3,3)));
+    const yoy=Math.round((rnd(yr*50+ci,-3,16))*10)/10;
+    const geo={};
+    Object.entries(cd.geo).forEach(([rk,gpct])=>{geo[regNameMap[rk]]=Math.round(spend*gpct/100);});
+    byCategory.push({cat:cd.cat,spend,pct:cd.pct,yoy,managed,benchmark,suppliers:Math.round(rnd(yr*60+ci,400,9000)),savings:Math.round(spend*rnd(yr*70+ci,0.025,0.065)),geo});
+  });
+  const catPctMap={};
+  CAT_DEF.forEach(cd=>catPctMap[cd.cat]=cd.pct);
+  const suppliers_perf=SUP_LIST.map((s,si)=>{
+    const sp=Math.round(b.ts*(catPctMap[s.cat]||5)/100*rnd(yr*80+si,0.03,0.18));
+    const ot=Math.min(99,Math.round((80+prog*1.5+rnd(yr*90+si,-3,5))*10)/10);
+    const ql=Math.min(99.5,Math.round((91+prog*0.5+rnd(yr*91+si,-1,2))*10)/10);
+    const nps=Math.min(88,Math.round(35+prog*5+rnd(yr*92+si,-5,10)));
+    const inc=Math.max(0,Math.round(6-prog+rnd(yr*93+si,-1,2)));
+    const riskArr=prog<3?['High','Medium','Low','Low']:['Low','Low','Low','Medium','High'];
+    const risk=riskArr[Math.round(rnd(yr*94+si,0,riskArr.length-0.01))];
+    return{name:s.name,cat:s.cat,country:s.country,region:s.region,spend:sp,onTime:ot,quality:ql,nps,paymentDays:Math.round(rnd(yr*95+si,28,67)),contracts:Math.round(rnd(yr*96+si,2,24)),risk,incidents:inc};
+  }).sort((a,b2)=>b2.spend-a.spend);
+  D[yr]={year:yr,totalSpend:b.ts,managedSpend:Math.round(b.ts*0.78),savings:b.sav,savingsPct:b.savPct,suppliers:b.sup,transactions:Math.round(b.ts/1500),countries:162,currencies:47,poCoverage:b.po,invoiceMatch:b.im,expiringContracts:b.exp,monthly,byRegion,byCategory,suppliers_perf};
+});
+
+const ANOMALIES=[
+  {id:'ANO-001',type:'Spending Spike',sev:'Critical',region:'AMEA',supplier:'Olam International',cat:'Direct Materials',amount:248e6,delta:'+62%',desc:'Cocoa procurement spiked 62% above quarterly baseline in Q2—likely driven by hedging activity ahead of US tariff.'},
+];
+
+const SAVINGS=[
+  {id:'S1',title:'Cocoa supply consolidation & hedging',cat:'Direct Materials',region:'Global',value:380e6,status:'In Progress',conf:72,phase:'Category Strategy',owner:'Global Commodity Team',timeline:'Q2'},
+];
+
+const REPORTS=[
+  {id:'R01',name:'CPO Executive Dashboard',desc:'Board-ready summary: total spend, savings, KPIs, YoY comparison and regional breakdown.',fmt:'PDF',pages:6,type:'Executive',tags:['Board','CPO']},
+];
+
+const BENCHMARKS=[
+  {cat:'Direct Materials',yours:50.0,market:47.2,gap:5.9},
+];
+
+const NAV=[
+  {key:'overview',label:'Executive Overview',ico:'◉'},
+  {key:'spend',label:'Spend Intelligence',ico:'◈'},
+  {key:'geo',label:'Geography & Category',ico:'⊕'},
+  {key:'supplier',label:'Supplier Performance',ico:'◎'},
+  {key:'reports',label:'Reports & Export',ico:'⬓'},
+];
+
+let currentPage='overview', currentYear=2025;
+
+function fmtB(n){if(n>=1e9)return'$'+(n/1e9).toFixed(1)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(0)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+Math.round(n);}
+function fmtP(n,d=1){return(n>0?'+':'')+n.toFixed(d)+'%';}
+function nf(n){return Number(n).toLocaleString();}
+function chip(label,color){return`<span class="chip chip-${color||'gold'}">${label}</span>`;}
+function kpiHtml(label,value,sub,delta,accent){let deltaHtml='';if(delta){deltaHtml=`<span class="kpi-delta ${delta>0?'delta-pos':'delta-neg'}">${fmtP(delta)}</span>`;}return`<div class="glass kpi"><div class="kpi-accent" style="background:${accent}"></div><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div>${deltaHtml}</div>`;}
+
+function render(){
+  const d=D[currentYear];
+  document.getElementById('topbar-title').textContent=NAV.find(n=>n.key===currentPage)?.label||'';
+  document.getElementById('topbar-sub').textContent=`Global Procurement Intelligence Platform · FY ${currentYear}`;
+  document.getElementById('live-text').textContent=`LIVE · ${fmtB(d.totalSpend)}`;
+  document.getElementById('footer-yr').textContent=`FY ${currentYear} · DEMO`;
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.toggle('active',b.dataset.key===currentPage);});
+  document.querySelectorAll('.yr-btn').forEach(b=>{b.classList.toggle('active',parseInt(b.dataset.yr)===currentYear);});
+  const pages={overview:renderOverview,spend:renderSpend,geo:renderGeo,supplier:renderSupplier,reports:renderReports};
+  document.getElementById('content').innerHTML=pages[currentPage](d);
+}
+
+function renderOverview(d){
+  const prev=D[currentYear-1];
+  const maxM=Math.max(...d.monthly.map(m=>m.spend));
+  let monthBars='';
+  d.monthly.forEach(m=>{const sp=Math.round(m.spend/maxM*84);monthBars+=`<div class="month-col"><div class="month-bars"><div class="month-bar-a" style="width:100%;height:${sp}px;background:var(--gold)"></div></div><div class="month-label">${m.m}</div></div>`;});
+  return`<div class="hero mb16"><div class="hero-bg"></div><div class="hero-glow"></div><div class="hero-content"><div><div class="hero-eyebrow">PROCUREMENT INTELLIGENCE</div><div class="hero-title"><span style="color:var(--gold2)">${fmtB(d.totalSpend)}</span> total spend</div></div><div class="hero-right"><div class="hero-savings-label">YTD Savings</div><div class="hero-savings-val">${fmtB(d.savings)}</div></div></div></div><div class="kpi-grid kpi-grid-4 mb16">${kpiHtml('Spend Under Mgmt',fmtB(d.managedSpend),'of total spend',prev?(d.managedSpend-prev.managedSpend)/prev.managedSpend*100:null,'var(--gold)')}${kpiHtml('Total Savings',fmtB(d.savings),d.savingsPct+'% of spend',prev?(d.savings-prev.savings)/prev.savings*100:null,'var(--emerald)')}${kpiHtml('Transactions',fmtB(d.transactions)+'+','daily average',null,'var(--sky)')}${kpiHtml('PO Coverage',d.poCoverage+'%','invoices matched',2.1,'var(--violet)')}</div><div class="glass mb16"><div class="card-head"><div><div class="card-head-title">Monthly Spend — ${currentYear}</div></div></div><div class="card-body"><div class="month-chart">${monthBars}</div></div></div>`;
+}
+
+function renderSpend(d){
+  let catRows='';
+  d.byCategory.forEach(c=>{catRows+=`<tr><td style="font-weight:600">${c.cat}</td><td class="mono fw7 gold-text">${fmtB(c.spend)}</td><td style="font-weight:600">${c.yoy}%</td><td>${c.managed}%</td></tr>`;});
+  return`<div class="kpi-grid kpi-grid-4 mb16">${kpiHtml('Total Spend',fmtB(d.totalSpend),nf(d.transactions)+' txns',null,'var(--gold)')}${kpiHtml('Categories','8','spend classes',null,'var(--sky)')}${kpiHtml('Suppliers',nf(d.suppliers),'active vendors',null,'var(--emerald)')}${kpiHtml('Unmanaged',fmtB(d.totalSpend-d.managedSpend),'no control',null,'var(--rose)')}</div><div class="glass mb16"><div class="card-head"><div><div class="card-head-title">Category Intelligence</div></div></div><div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Spend</th><th>YoY</th><th>Managed %</th></tr></thead><tbody>${catRows}</tbody></table></div></div>`;
+}
+
+function renderGeo(d){
+  let regRows='';
+  d.byRegion.forEach(r=>{regRows+=`<tr><td style="font-weight:600">${r.r}</td><td class="mono fw7 gold-text">${fmtB(r.spend)}</td><td style="font-weight:600">${r.yoy}%</td><td>${r.suppliers}</td><td>${r.countries}</td></tr>`;});
+  return`<div class="kpi-grid kpi-grid-4 mb16">${kpiHtml('Regions',REGIONS.length,'geographic areas',null,'var(--gold)')}${kpiHtml('Countries',d.countries,d.currencies+' currencies',null,'var(--sky)')}${kpiHtml('Coverage','78%','managed spend',null,'var(--emerald)')}${kpiHtml('Visibility','94.8%','taxonomy tagged',null,'var(--violet)')}</div><div class="glass mb16"><div class="card-head"><div><div class="card-head-title">Regional Performance</div></div></div><div class="tbl-wrap"><table><thead><tr><th>Region</th><th>Spend</th><th>YoY</th><th>Suppliers</th><th>Countries</th></tr></thead><tbody>${regRows}</tbody></table></div></div>`;
+}
+
+function renderSupplier(d){
+  let supRows='';
+  d.suppliers_perf.slice(0,10).forEach(s=>{supRows+=`<tr><td style="font-weight:600">${s.name}</td><td>${chip(s.cat,'sky')}</td><td class="mono fw7 gold-text">${fmtB(s.spend)}</td><td>${s.onTime}%</td><td>${s.quality}%</td><td>${s.nps}</td></tr>`;});
+  return`<div class="kpi-grid kpi-grid-4 mb16">${kpiHtml('Avg On-Time','88.2%','delivery rate',0.8,'var(--emerald)')}${kpiHtml('Avg Quality','96.1%','defect-free',0.3,'var(--gold)')}${kpiHtml('Avg NPS','52','net promoter',4,'var(--violet)')}${kpiHtml('High-Risk','7','suppliers',null,'var(--rose)')}</div><div class="glass mb16"><div class="card-head"><div><div class="card-head-title">Strategic Supplier Scorecard</div></div></div><div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th>Category</th><th>Spend</th><th>On-Time</th><th>Quality</th><th>NPS</th></tr></thead><tbody>${supRows}</tbody></table></div></div>`;
+}
+
+function renderReports(d){
+  return`<div class="kpi-grid kpi-grid-5 mb16">${kpiHtml('Reports',REPORTS.length,null,null,'var(--gold)')}${kpiHtml('PDF','1',null,null,'var(--rose)')}${kpiHtml('Excel','0',null,null,'var(--emerald)')}${kpiHtml('CSV','0',null,null,'var(--sky)')}${kpiHtml('Exports','3',null,null,'var(--violet)')}</div><div class="glass mb16"><div class="card-head"><div><div class="card-head-title">Available Reports</div></div></div><div class="card-body"><p>${REPORTS[0].name}</p><p style="color:var(--text3);font-size:11px;margin-top:4px">${REPORTS[0].desc}</p></div></div>`;
+}
+
+// Initialize
+function init(){
+  const navHtml=NAV.map(n=>`<button class="nav-btn" data-key="${n.key}" onclick="currentPage='${n.key}';render()"><span class="nav-icon">${n.ico}</span><span class="nav-label">${n.label}</span></button>`).join('');
+  document.getElementById('nav-items').innerHTML=navHtml;
+  const yearHtml=YEARS.map(y=>`<button class="yr-btn" data-yr="${y}" onclick="currentYear=${y};render()">${y}</button>`).join('');
+  document.getElementById('year-bar').innerHTML=yearHtml;
+  render();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+init();
+</script>
+</body>
+</html>
